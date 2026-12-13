@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SolCheck VN — Kiểm tra ví Solana & Phí nhận tiền tại Việt Nam</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2337352f'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700' font-size='18'>S</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -515,7 +516,7 @@
         <div class="input-grid">
           <div class="field">
             <label for="amountUsd">Số tiền nhận (USD)</label>
-            <input id="amountUsd" type="number" value="300" min="1" step="10" oninput="onCustomAmount()" />
+            <input id="amountUsd" type="number" value="300" min="1" step="1" oninput="onCustomAmount()" />
           </div>
           <div class="field">
             <label for="vndRate">Tỷ giá tham khảo (VND / USD)</label>
@@ -561,7 +562,7 @@
 
       <div class="card">
         <div class="chips" id="walletPresets">
-          <button class="chip active" onclick="loadPresetWallet('demo', this)">Ví mẫu có giao dịch thật (USDC &amp; SOL)</button>
+          <button class="chip active" onclick="loadPresetWallet('demo', this)">Ví mẫu có giao dịch thật</button>
           <button class="chip" onclick="loadPresetWallet('mine', this)">Ví cá nhân của tôi</button>
         </div>
 
@@ -577,12 +578,12 @@
             <div class="metric-val" id="solBalance">--</div>
           </div>
           <div class="metric">
-            <div class="metric-label">Số dư USDC (SPL)</div>
-            <div class="metric-val green" id="usdcBalance">--</div>
-          </div>
-          <div class="metric">
             <div class="metric-label">Giao dịch gần nhất</div>
             <div class="metric-val" id="lastTxAge">--</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Mức độ riêng tư ví</div>
+            <div class="metric-val" id="privacyLevel" style="color: var(--amber);">Công khai 100%</div>
           </div>
         </div>
 
@@ -609,10 +610,8 @@
   </main>
 
   <script>
-    const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
     const RPC_ENDPOINTS = [
-      "https://solana-rpc.publicnode.com",
-      "https://rpc.ankr.com/solana"
+      "https://solana-rpc.publicnode.com"
     ];
     const PRESET_WALLETS = {
       demo: "vines1vzrYbzLMRdu58ou5XTby4qAqVRLmqo36NKPTg",
@@ -721,9 +720,8 @@
       const t0 = performance.now();
 
       try {
-        const [balRes, usdcRes, sigRes] = await Promise.all([
+        const [balRes, sigRes] = await Promise.all([
           rpcFetch("getBalance", [pubkey]),
-          rpcFetch("getTokenAccountsByOwner", [pubkey, { mint: USDC_MINT }, { encoding: "jsonParsed" }]),
           rpcFetch("getSignaturesForAddress", [pubkey, { limit: 5 }])
         ]);
 
@@ -734,24 +732,18 @@
         document.getElementById("solBalance").textContent =
           (sol >= 1 ? sol.toFixed(3) : sol.toFixed(5)) + " SOL";
 
-        let usdcTotal = 0;
-        if (usdcRes && Array.isArray(usdcRes.value)) {
-          for (const acc of usdcRes.value) {
-            const uiAmt = acc?.account?.data?.parsed?.info?.tokenAmount?.uiAmount || 0;
-            usdcTotal += Number(uiAmt);
-          }
-        }
-        document.getElementById("usdcBalance").textContent =
-          "$" + usdcTotal.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
         const sigs = sigRes || [];
         if (sigs.length === 0) {
           document.getElementById("lastTxAge").textContent = "Chưa có";
-          txBox.innerHTML = `<div class="empty-state">Ví này chưa có giao dịch nào trên Solana Mainnet (ví mới tạo). Thử bấm <strong>"Ví mẫu có giao dịch thật"</strong> ở trên để xem dữ liệu thực tế.</div>`;
+          document.getElementById("privacyLevel").textContent = "Công khai (chưa có tx)";
+          document.getElementById("privacyLevel").style.color = "var(--ink-secondary)";
+          txBox.innerHTML = `<div class="empty-state">Ví này chưa có giao dịch nào trên Solana Mainnet (ví mới tạo). Thử bấm <strong>"Ví mẫu có giao dịch thật"</strong> ở trên để xem lịch sử giao dịch thực tế.</div>`;
           return;
         }
 
         document.getElementById("lastTxAge").textContent = formatRelativeTime(sigs[0].blockTime);
+        document.getElementById("privacyLevel").textContent = "Lộ toàn bộ lịch sử";
+        document.getElementById("privacyLevel").style.color = "var(--red)";
         txBox.innerHTML = `
           <table class="tx-table">
             <thead>
