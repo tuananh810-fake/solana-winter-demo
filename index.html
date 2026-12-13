@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SolCheck VN — Solana Wallet & Cross-Border Fee Inspector</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #131b31;
+      --border: #24304f;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --sol: #14f195;
+      --purple: #9945ff;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #1b1640 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 28px 18px 48px;
+    }
+    .container { max-width: 920px; margin: 0 auto; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px; margin-bottom: 24px;
+      border-bottom: 1px solid var(--border); padding-bottom: 18px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .dot {
+      width: 12px; height: 12px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--sol), var(--purple));
+      box-shadow: 0 0 12px var(--sol);
+    }
+    h1 { font-size: 1.35rem; margin: 0; letter-spacing: -0.02em; }
+    .badge {
+      font-size: 0.78rem; padding: 5px 10px; border-radius: 999px;
+      background: rgba(20, 241, 149, 0.12); color: var(--sol);
+      border: 1px solid rgba(20, 241, 149, 0.35);
+    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px;
+    }
+    .card h2 { font-size: 1.05rem; margin: 0 0 6px; }
+    .sub { color: var(--muted); font-size: 0.86rem; margin: 0 0 16px; }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
+    input, select {
+      width: 100%; padding: 10px 12px; border-radius: 9px;
+      border: 1px solid var(--border); background: #0b1122; color: var(--text);
+      font-size: 0.92rem; margin-bottom: 12px;
+    }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    button {
+      cursor: pointer; border: none; border-radius: 9px; padding: 10px 14px;
+      font-weight: 600; font-size: 0.88rem; transition: opacity 0.15s;
+    }
+    button:hover { opacity: 0.9; }
+    .btn-primary { background: linear-gradient(135deg, var(--sol), #0ec97d); color: #07131a; }
+    .btn-secondary { background: #1e2946; color: var(--text); border: 1px solid var(--border); }
+    .stat-box {
+      margin-top: 14px; padding: 14px; border-radius: 10px;
+      background: #0c1326; border: 1px solid var(--border);
+    }
+    .stat-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 0; border-bottom: 1px dashed rgba(148,163,184,0.16);
+      font-size: 0.9rem;
+    }
+    .stat-row:last-child { border-bottom: none; }
+    .val-green { color: var(--sol); font-weight: 700; }
+    .val-warn { color: var(--warn); font-weight: 700; }
+    .tx-list { margin-top: 12px; font-size: 0.82rem; color: var(--muted); }
+    .tx-item {
+      padding: 8px 10px; margin-top: 6px; border-radius: 8px;
+      background: #0b1122; border: 1px solid var(--border);
+      display: flex; justify-content: space-between; gap: 8px;
+    }
+    .tx-item a { color: #60a5fa; text-decoration: none; font-family: monospace; }
+    .privacy-box {
+      margin-top: 18px; padding: 16px; border-radius: 12px;
+      background: rgba(153, 69, 255, 0.08); border: 1px solid rgba(153, 69, 255, 0.3);
+      font-size: 0.86rem; line-height: 1.5;
+    }
+    footer {
+      margin-top: 26px; text-align: center; color: var(--muted); font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="dot"></div>
+        <div>
+          <h1>SolCheck VN — Solana RPC &amp; Fee Inspector</h1>
+          <div style="font-size:0.8rem;color:var(--muted)">Superteam Vietnam Winter Challenge • Race Update #1</div>
+        </div>
+      </div>
+      <span class="badge">Live Solana Mainnet RPC • Zero Backend</span>
+    </header>
+
+    <div class="grid">
+      <!-- Module 1: Live Solana Wallet Inspector -->
+      <div class="card">
+        <h2>1. Kiểm tra ví Solana trực tiếp (Live RPC)</h2>
+        <p class="sub">Đọc số dư SOL &amp; 3 giao dịch gần nhất trực tiếp từ Solana Mainnet (hoặc Devnet) không qua server trung gian.</p>
+
+        <label for="network">Mạng Solana</label>
+        <select id="network">
+          <option value="https://api.mainnet-beta.solana.com">Solana Mainnet-Beta</option>
+          <option value="https://api.devnet.solana.com">Solana Devnet (Test)</option>
+        </select>
+
+        <label for="pubkey">Địa chỉ ví Solana (Public Key)</label>
+        <input id="pubkey" type="text" value="3ETWi4iyncKgiy8RT1SYdYCd1ATSWnAAT92TedRpxZRy" placeholder="Nhập địa chỉ ví Solana..." />
+
+        <div class="btn-row">
+          <button class="btn-primary" onclick="inspectWallet()">Kiểm tra trực tiếp</button>
+          <button class="btn-secondary" onclick="connectPhantom()">Kết nối Phantom</button>
+        </div>
+
+        <div class="stat-box" id="rpcResult">
+          <div class="stat-row"><span>Trạng thái RPC</span><span id="rpcStatus">Sẵn sàng</span></div>
+          <div class="stat-row"><span>Số dư SOL</span><span class="val-green" id="solBalance">--</span></div>
+          <div class="stat-row"><span>Độ trễ truy vấn</span><span id="rpcLatency">--</span></div>
+          <div class="tx-list" id="txList">Bấm "Kiểm tra trực tiếp" để đọc dữ liệu on-chain.</div>
+        </div>
+      </div>
+
+      <!-- Module 2: Vietnam Cross-Border Payout Calculator -->
+      <div class="card">
+        <h2>2. So sánh phí nhận tiền tại Việt Nam</h2>
+        <p class="sub">Tính nhanh số tiền thực nhận (VND) giữa chuyển khoản SWIFT ngân hàng truyền thống và USDC trên mạng Solana.</p>
+
+        <label for="amountUsd">Số tiền nhận từ khách hàng / bounty (USD)</label>
+        <input id="amountUsd" type="number" value="300" min="10" step="10" oninput="calcFees()" />
+
+        <label for="vndRate">Tỷ giá tham khảo (VND / 1 USD)</label>
+        <input id="vndRate" type="number" value="26500" step="100" oninput="calcFees()" />
+
+        <div class="stat-box">
+          <div class="stat-row"><span>Phí SWIFT truyền thống (~30 USD)</span><span class="val-warn" id="swiftFee">--</span></div>
+          <div class="stat-row"><span>Phí mạng Solana (~0.0005 USD)</span><span class="val-green" id="solFee">--</span></div>
+          <div class="stat-row"><span>Tiết kiệm được khi dùng Solana</span><span class="val-green" id="savedVnd">--</span></div>
+          <div class="stat-row"><span>Thời gian tiền về</span><span class="val-green">~0.4 giây vs. 2–5 ngày</span></div>
+        </div>
+
+        <div class="privacy-box">
+          <strong>Góc nhìn Privacy on Solana:</strong> Mọi truy vấn ở bảng bên trái đều đọc công khai trên sổ cái Solana — bất kỳ ai có địa chỉ ví đều thấy số dư và lịch sử giao dịch. Đây là lý do các giải pháp bảo mật (confidential transfers &amp; privacy tooling trên Solana) cực kỳ quan trọng cho freelancer &amp; doanh nghiệp Việt Nam.
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      Built for Superteam Vietnam Winter Challenge (#WinterChallenge #RaceUpdates) • @SuperteamVN @solana
+    </footer>
+  </div>
+
+  <script>
+    async function connectPhantom() {
+      if (window.solana && window.solana.isPhantom) {
+        try {
+          const resp = await window.solana.connect();
+          document.getElementById("pubkey").value = resp.publicKey.toString();
+          inspectWallet();
+        } catch (err) {
+          document.getElementById("rpcStatus").textContent = "Đã hủy kết nối Phantom";
+        }
+      } else {
+        alert("Không phát hiện tiện ích Phantom trên trình duyệt này. Bạn vẫn có thể dán địa chỉ ví bất kỳ để kiểm tra!");
+      }
+    }
+
+    async function rpcCall(url, method, params) {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params })
+      });
+      return res.json();
+    }
+
+    async function inspectWallet() {
+      const url = document.getElementById("network").value;
+      const pubkey = document.getElementById("pubkey").value.trim();
+      const statusEl = document.getElementById("rpcStatus");
+      const balEl = document.getElementById("solBalance");
+      const latEl = document.getElementById("rpcLatency");
+      const txEl = document.getElementById("txList");
+
+      if (!pubkey) return;
+      statusEl.textContent = "Đang gọi Solana RPC...";
+      const t0 = performance.now();
+
+      try {
+        const [balData, sigData] = await Promise.all([
+          rpcCall(url, "getBalance", [pubkey]),
+          rpcCall(url, "getSignaturesForAddress", [pubkey, { limit: 3 }])
+        ]);
+        const ms = Math.round(performance.now() - t0);
+        latEl.textContent = ms + " ms";
+
+        if (balData.error) {
+          statusEl.textContent = "Lỗi RPC: " + balData.error.message;
+          return;
+        }
+        const sol = (balData.result.value / 1e9).toFixed(6);
+        balEl.textContent = sol + " SOL";
+        statusEl.textContent = "Kết nối thành công";
+
+        const sigs = (sigData.result || []);
+        if (sigs.length === 0) {
+          txEl.innerHTML = "Ví chưa có giao dịch nào trên mạng này (ví mới tinh).";
+        } else {
+          const clusterParam = url.includes("devnet") ? "?cluster=devnet" : "";
+          txEl.innerHTML = "<strong>3 giao dịch gần nhất:</strong>" + sigs.map(s => {
+            const shortSig = s.signature.slice(0, 12) + "..." + s.signature.slice(-8);
+            const state = s.err ? "Lỗi" : "OK";
+            return `<div class="tx-item"><a target="_blank" href="https://solscan.io/tx/${s.signature}${clusterParam}">${shortSig}</a><span>${state}</span></div>`;
+          }).join("");
+        }
+      } catch (e) {
+        statusEl.textContent = "Không kết nối được RPC (kiểm tra mạng)";
+      }
+    }
+
+    function calcFees() {
+      const amount = Math.max(0, Number(document.getElementById("amountUsd").value) || 0);
+      const rate = Math.max(1, Number(document.getElementById("vndRate").value) || 26500);
+      const swiftUsd = amount > 0 ? 30 : 0;
+      const solUsd = amount > 0 ? 0.0005 : 0;
+      const savedUsd = Math.max(0, swiftUsd - solUsd);
+
+      document.getElementById("swiftFee").textContent =
+        swiftUsd.toFixed(2) + " USD (~" + Math.round(swiftUsd * rate).toLocaleString("vi-VN") + " đ)";
+      document.getElementById("solFee").textContent =
+        "~" + solUsd + " USD (< 15 đ)";
+      document.getElementById("savedVnd").textContent =
+        "+" + Math.round(savedUsd * rate).toLocaleString("vi-VN") + " đ / giao dịch";
+    }
+
+    calcFees();
+  </script>
+</body>
+</html>
