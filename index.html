@@ -3,250 +3,785 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SolCheck VN — Solana Wallet & Cross-Border Fee Inspector</title>
+  <title>SolCheck VN — Kiểm tra ví Solana & Phí nhận tiền tại Việt Nam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0b1020;
-      --card: #131b31;
-      --border: #24304f;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --sol: #14f195;
-      --purple: #9945ff;
-      --warn: #f59e0b;
+      --bg: #ffffff;
+      --surface: #fbfbfa;
+      --surface-hover: #f3f3f1;
+      --callout: #f7f6f3;
+      --border: #e9e9e7;
+      --border-strong: #d3d3cf;
+      --ink: #37352f;
+      --ink-secondary: #6b6a65;
+      --ink-muted: #9b9a97;
+      --green: #0f7b6c;
+      --green-bg: #edf6f4;
+      --red: #c43d32;
+      --red-bg: #fdf2f1;
+      --amber: #b4690e;
+      --amber-bg: #fbf6eb;
+      --blue: #2383e2;
+      --radius: 8px;
+      --shadow-sm: 0 1px 2px rgba(15, 15, 15, 0.04);
     }
-    * { box-sizing: border-box; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top right, #1b1640 0%, var(--bg) 55%);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 28px 18px 48px;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
     }
-    .container { max-width: 920px; margin: 0 auto; }
-    header {
-      display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 12px; margin-bottom: 24px;
-      border-bottom: 1px solid var(--border); padding-bottom: 18px;
+
+    /* Notion-style top breadcrumb bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--ink-secondary);
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .dot {
-      width: 12px; height: 12px; border-radius: 50%;
-      background: linear-gradient(135deg, var(--sol), var(--purple));
-      box-shadow: 0 0 12px var(--sol);
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+      color: var(--ink);
     }
-    h1 { font-size: 1.35rem; margin: 0; letter-spacing: -0.02em; }
-    .badge {
-      font-size: 0.78rem; padding: 5px 10px; border-radius: 999px;
-      background: rgba(20, 241, 149, 0.12); color: var(--sol);
-      border: 1px solid rgba(20, 241, 149, 0.35);
+    .brand-mark {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      background: var(--ink);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
     }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-    @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+    .crumb-sep { color: var(--ink-muted); }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+    .live-dot.loading { background: var(--amber); }
+    .live-dot.error { background: var(--red); }
+
+    /* Centered Notion document column */
+    .page {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 44px 24px 72px;
+    }
+
+    .page-header {
+      margin-bottom: 32px;
+    }
+    .page-kicker {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+    h1 {
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+    .page-lead {
+      font-size: 15px;
+      color: var(--ink-secondary);
+      max-width: 680px;
+    }
+
+    /* Section block */
+    .section {
+      margin-bottom: 36px;
+    }
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-head h2 {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+    .section-head span {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Card surface */
     .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 20px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
     }
-    .card h2 { font-size: 1.05rem; margin: 0 0 6px; }
-    .sub { color: var(--muted); font-size: 0.86rem; margin: 0 0 16px; }
-    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
-    input, select {
-      width: 100%; padding: 10px 12px; border-radius: 9px;
-      border: 1px solid var(--border); background: #0b1122; color: var(--text);
-      font-size: 0.92rem; margin-bottom: 12px;
+
+    /* Preset chips */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
     }
-    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
-    button {
-      cursor: pointer; border: none; border-radius: 9px; padding: 10px 14px;
-      font-weight: 600; font-size: 0.88rem; transition: opacity 0.15s;
+    .chip {
+      appearance: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
     }
-    button:hover { opacity: 0.9; }
-    .btn-primary { background: linear-gradient(135deg, var(--sol), #0ec97d); color: #07131a; }
-    .btn-secondary { background: #1e2946; color: var(--text); border: 1px solid var(--border); }
-    .stat-box {
-      margin-top: 14px; padding: 14px; border-radius: 10px;
-      background: #0c1326; border: 1px solid var(--border);
+    .chip:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
     }
-    .stat-row {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 6px 0; border-bottom: 1px dashed rgba(148,163,184,0.16);
-      font-size: 0.9rem;
+    .chip.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
     }
-    .stat-row:last-child { border-bottom: none; }
-    .val-green { color: var(--sol); font-weight: 700; }
-    .val-warn { color: var(--warn); font-weight: 700; }
-    .tx-list { margin-top: 12px; font-size: 0.82rem; color: var(--muted); }
-    .tx-item {
-      padding: 8px 10px; margin-top: 6px; border-radius: 8px;
-      background: #0b1122; border: 1px solid var(--border);
-      display: flex; justify-content: space-between; gap: 8px;
+
+    /* Form controls */
+    .input-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
     }
-    .tx-item a { color: #60a5fa; text-decoration: none; font-family: monospace; }
-    .privacy-box {
-      margin-top: 18px; padding: 16px; border-radius: 12px;
-      background: rgba(153, 69, 255, 0.08); border: 1px solid rgba(153, 69, 255, 0.3);
-      font-size: 0.86rem; line-height: 1.5;
+    @media (max-width: 640px) {
+      .input-grid { grid-template-columns: 1fr; }
     }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      margin-bottom: 6px;
+    }
+    .field input {
+      width: 100%;
+      padding: 9px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      outline: none;
+      font-variant-numeric: tabular-nums;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .field input:focus {
+      background: #fff;
+      border-color: var(--ink);
+    }
+
+    /* Comparison table (Notion database style) */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 640px) {
+      .compare-grid { grid-template-columns: 1fr; }
+    }
+    .compare-col {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      background: var(--surface);
+    }
+    .compare-col.best {
+      background: #fff;
+      border-color: #b7ded8;
+    }
+    .col-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+    .tag-bank { background: var(--red-bg); color: var(--red); }
+    .tag-sol { background: var(--green-bg); color: var(--green); }
+
+    .big-num {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 4px;
+    }
+    .big-num.green { color: var(--green); }
+    .big-sub {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      margin-bottom: 12px;
+    }
+    .meta-list {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+    }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      color: var(--ink-secondary);
+    }
+    .meta-row strong {
+      color: var(--ink);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .savings-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px 16px;
+      border-radius: 6px;
+      background: var(--green-bg);
+      color: var(--green);
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+    .savings-banner strong {
+      font-size: 15px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Wallet inspector */
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 640px) {
+      .search-row { flex-direction: column; }
+    }
+    .search-row input {
+      flex: 1;
+      padding: 10px 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      outline: none;
+    }
+    .search-row input:focus {
+      background: #fff;
+      border-color: var(--ink);
+    }
+
+    .btn {
+      appearance: none;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 9px 15px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+    .btn-primary {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    .btn-primary:hover { background: #1f1e1b; border-color: #1f1e1b; }
+
+    /* Metric strip */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 16px 0;
+    }
+    @media (max-width: 640px) {
+      .metrics { grid-template-columns: 1fr; }
+    }
+    .metric {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 14px;
+    }
+    .metric-label {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      margin-bottom: 4px;
+    }
+    .metric-val {
+      font-size: 19px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+    .metric-val.green { color: var(--green); }
+
+    /* Transaction table (Notion table) */
+    .tx-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+    .tx-table th {
+      text-align: left;
+      font-weight: 500;
+      font-size: 12px;
+      color: var(--ink-muted);
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tx-table td {
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .tx-table tr:last-child td { border-bottom: none; }
+    .tx-hash {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      color: var(--blue);
+      text-decoration: none;
+    }
+    .tx-hash:hover { text-decoration: underline; }
+    .pill-ok {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      font-weight: 500;
+      background: var(--green-bg);
+      color: var(--green);
+    }
+    .pill-err {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      font-weight: 500;
+      background: var(--red-bg);
+      color: var(--red);
+    }
+    .empty-state {
+      padding: 20px 12px;
+      text-align: center;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      background: var(--surface);
+      border-radius: 6px;
+      border: 1px dashed var(--border-strong);
+    }
+
+    /* Notion Callout */
+    .callout {
+      display: flex;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius);
+      background: var(--callout);
+      border: 1px solid var(--border);
+      margin-top: 16px;
+      font-size: 13.5px;
+      color: var(--ink);
+    }
+    .callout-icon {
+      font-size: 16px;
+      line-height: 1.4;
+      flex-shrink: 0;
+    }
+    .callout p { color: var(--ink-secondary); margin-top: 2px; }
+
     footer {
-      margin-top: 26px; text-align: center; color: var(--muted); font-size: 0.8rem;
+      margin-top: 40px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
     }
+    footer a { color: var(--ink-secondary); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="brand">
-        <div class="dot"></div>
-        <div>
-          <h1>SolCheck VN — Solana RPC &amp; Fee Inspector</h1>
-          <div style="font-size:0.8rem;color:var(--muted)">Superteam Vietnam Winter Challenge • Race Update #1</div>
-        </div>
-      </div>
-      <span class="badge">Live Solana Mainnet RPC • Zero Backend</span>
+  <nav class="topbar">
+    <div class="topbar-left">
+      <span class="brand-mark">S</span>
+      <span>SolCheck VN</span>
+      <span class="crumb-sep">/</span>
+      <span style="color: var(--ink-secondary); font-weight: 400;">Winter Challenge</span>
+    </div>
+    <div class="live-pill" id="networkBadge">
+      <span class="live-dot" id="liveDot"></span>
+      <span id="rpcStatus">Solana Mainnet sẵn sàng</span>
+    </div>
+  </nav>
+
+  <main class="page">
+    <header class="page-header">
+      <div class="page-kicker">Superteam Vietnam • Race Update #1</div>
+      <h1>Nhận tiền quốc tế trên Solana tại Việt Nam</h1>
+      <p class="page-lead">
+        Tính ngay số tiền tiết kiệm được so với chuyển khoản SWIFT ngân hàng và tra cứu số dư SOL, USDC cùng lịch sử giao dịch thực tế của bất kỳ ví Solana nào.
+      </p>
     </header>
 
-    <div class="grid">
-      <!-- Module 1: Live Solana Wallet Inspector -->
-      <div class="card">
-        <h2>1. Kiểm tra ví Solana trực tiếp (Live RPC)</h2>
-        <p class="sub">Đọc số dư SOL &amp; 3 giao dịch gần nhất trực tiếp từ Solana Mainnet (hoặc Devnet) không qua server trung gian.</p>
-
-        <label for="network">Mạng Solana</label>
-        <select id="network">
-          <option value="https://solana-rpc.publicnode.com">Solana Mainnet-Beta (PublicNode RPC)</option>
-          <option value="https://api.devnet.solana.com">Solana Devnet (Test)</option>
-        </select>
-
-        <label for="pubkey">Địa chỉ ví Solana (Public Key)</label>
-        <input id="pubkey" type="text" value="3ETWi4iyncKgiy8RT1SYdYCd1ATSWnAAT92TedRpxZRy" placeholder="Nhập địa chỉ ví Solana..." />
-
-        <div class="btn-row">
-          <button class="btn-primary" onclick="inspectWallet()">Kiểm tra trực tiếp</button>
-          <button class="btn-secondary" onclick="connectPhantom()">Kết nối Phantom</button>
-        </div>
-
-        <div class="stat-box" id="rpcResult">
-          <div class="stat-row"><span>Trạng thái RPC</span><span id="rpcStatus">Sẵn sàng</span></div>
-          <div class="stat-row"><span>Số dư SOL</span><span class="val-green" id="solBalance">--</span></div>
-          <div class="stat-row"><span>Độ trễ truy vấn</span><span id="rpcLatency">--</span></div>
-          <div class="tx-list" id="txList">Bấm "Kiểm tra trực tiếp" để đọc dữ liệu on-chain.</div>
-        </div>
+    <!-- SECTION 1: Human-first payout comparison -->
+    <section class="section">
+      <div class="section-head">
+        <h2>1. So sánh thực nhận khi làm freelance / bounty</h2>
+        <span>Ước tính nhanh bằng VND</span>
       </div>
 
-      <!-- Module 2: Vietnam Cross-Border Payout Calculator -->
       <div class="card">
-        <h2>2. So sánh phí nhận tiền tại Việt Nam</h2>
-        <p class="sub">Tính nhanh số tiền thực nhận (VND) giữa chuyển khoản SWIFT ngân hàng truyền thống và USDC trên mạng Solana.</p>
-
-        <label for="amountUsd">Số tiền nhận từ khách hàng / bounty (USD)</label>
-        <input id="amountUsd" type="number" value="300" min="10" step="10" oninput="calcFees()" />
-
-        <label for="vndRate">Tỷ giá tham khảo (VND / 1 USD)</label>
-        <input id="vndRate" type="number" value="26500" step="100" oninput="calcFees()" />
-
-        <div class="stat-box">
-          <div class="stat-row"><span>Phí SWIFT truyền thống (~30 USD)</span><span class="val-warn" id="swiftFee">--</span></div>
-          <div class="stat-row"><span>Phí mạng Solana (~0.0005 USD)</span><span class="val-green" id="solFee">--</span></div>
-          <div class="stat-row"><span>Tiết kiệm được khi dùng Solana</span><span class="val-green" id="savedVnd">--</span></div>
-          <div class="stat-row"><span>Thời gian tiền về</span><span class="val-green">~0.4 giây vs. 2–5 ngày</span></div>
+        <div class="chips" id="amountPresets">
+          <button class="chip" onclick="setPreset(100, this)">$100</button>
+          <button class="chip active" onclick="setPreset(300, this)">$300</button>
+          <button class="chip" onclick="setPreset(500, this)">$500</button>
+          <button class="chip" onclick="setPreset(1000, this)">$1,000</button>
         </div>
 
-        <div class="privacy-box">
-          <strong>Góc nhìn Privacy on Solana:</strong> Mọi truy vấn ở bảng bên trái đều đọc công khai trên sổ cái Solana — bất kỳ ai có địa chỉ ví đều thấy số dư và lịch sử giao dịch. Đây là lý do các giải pháp bảo mật (confidential transfers &amp; privacy tooling trên Solana) cực kỳ quan trọng cho freelancer &amp; doanh nghiệp Việt Nam.
+        <div class="input-grid">
+          <div class="field">
+            <label for="amountUsd">Số tiền nhận (USD)</label>
+            <input id="amountUsd" type="number" value="300" min="1" step="10" oninput="onCustomAmount()" />
+          </div>
+          <div class="field">
+            <label for="vndRate">Tỷ giá tham khảo (VND / USD)</label>
+            <input id="vndRate" type="number" value="26500" step="100" oninput="calcFees()" />
+          </div>
+        </div>
+
+        <div class="compare-grid">
+          <div class="compare-col">
+            <span class="col-tag tag-bank">Chuyển khoản SWIFT ngân hàng</span>
+            <div class="big-num" id="swiftNet">--</div>
+            <div class="big-sub">Thực nhận ước tính về tài khoản</div>
+            <div class="meta-list">
+              <div class="meta-row"><span>Phí điện &amp; ngân hàng trung gian</span><strong id="swiftFee">--</strong></div>
+              <div class="meta-row"><span>Thời gian tiền về</span><strong>2 – 5 ngày làm việc</strong></div>
+            </div>
+          </div>
+
+          <div class="compare-col best">
+            <span class="col-tag tag-sol">USDC trên mạng Solana</span>
+            <div class="big-num green" id="solNet">--</div>
+            <div class="big-sub">Thực nhận gần như nguyên vẹn</div>
+            <div class="meta-list">
+              <div class="meta-row"><span>Phí mạng lưới Solana</span><strong id="solFee">--</strong></div>
+              <div class="meta-row"><span>Thời gian tiền về</span><strong>~0.4 giây (24/7)</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="savings-banner">
+          <span>Số tiền giữ lại được mỗi lần nhận bằng Solana</span>
+          <strong id="savedVnd">--</strong>
         </div>
       </div>
-    </div>
+    </section>
+
+    <!-- SECTION 2: Real Solana Wallet + USDC + Recent Tx Inspector -->
+    <section class="section">
+      <div class="section-head">
+        <h2>2. Tra cứu ví &amp; kiểm tra tính công khai trên Solana</h2>
+        <span>Dữ liệu trực tiếp từ Mainnet</span>
+      </div>
+
+      <div class="card">
+        <div class="chips" id="walletPresets">
+          <button class="chip active" onclick="loadPresetWallet('demo', this)">Ví mẫu có giao dịch thật (USDC &amp; SOL)</button>
+          <button class="chip" onclick="loadPresetWallet('mine', this)">Ví cá nhân của tôi</button>
+        </div>
+
+        <div class="search-row">
+          <input id="pubkey" type="text" value="vines1vzrYbzLMRdu58ou5XTby4qAqVRLmqo36NKPTg" placeholder="Dán địa chỉ ví Solana bất kỳ..." />
+          <button class="btn btn-primary" onclick="inspectWallet()">Kiểm tra ví</button>
+          <button class="btn" onclick="connectPhantom()">Nối ví Phantom</button>
+        </div>
+
+        <div class="metrics">
+          <div class="metric">
+            <div class="metric-label">Số dư SOL</div>
+            <div class="metric-val" id="solBalance">--</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Số dư USDC (SPL)</div>
+            <div class="metric-val green" id="usdcBalance">--</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Giao dịch gần nhất</div>
+            <div class="metric-val" id="lastTxAge">--</div>
+          </div>
+        </div>
+
+        <div id="txContainer">
+          <div class="empty-state">Đang tải dữ liệu trực tiếp từ Solana Mainnet...</div>
+        </div>
+
+        <div class="callout">
+          <div class="callout-icon">🔒</div>
+          <div>
+            <strong>Góc nhìn từ workshop Privacy on Solana</strong>
+            <p>
+              Chỉ cần 1 địa chỉ ví công khai, bất kỳ ai cũng tra được toàn bộ số dư SOL, USDC và lịch sử giao dịch ở bảng trên. Với thanh toán lương hay thu nhập freelance ngoài đời thật, các giải pháp bảo mật như Confidential Transfers là mảnh ghép bắt buộc.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <footer>
-      Built for Superteam Vietnam Winter Challenge (#WinterChallenge #RaceUpdates) • @SuperteamVN @solana
+      <span>Built for Superteam Vietnam Winter Challenge (#WinterChallenge #RaceUpdates)</span>
+      <a href="https://github.com/tuananh810-fake/solana-winter-demo" target="_blank" rel="noopener">Mã nguồn trên GitHub ↗</a>
     </footer>
-  </div>
+  </main>
 
   <script>
-    async function connectPhantom() {
-      if (window.solana && window.solana.isPhantom) {
-        try {
-          const resp = await window.solana.connect();
-          document.getElementById("pubkey").value = resp.publicKey.toString();
-          inspectWallet();
-        } catch (err) {
-          document.getElementById("rpcStatus").textContent = "Đã hủy kết nối Phantom";
-        }
-      } else {
-        alert("Không phát hiện tiện ích Phantom trên trình duyệt này. Bạn vẫn có thể dán địa chỉ ví bất kỳ để kiểm tra!");
-      }
+    const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+    const RPC_ENDPOINTS = [
+      "https://solana-rpc.publicnode.com",
+      "https://rpc.ankr.com/solana"
+    ];
+    const PRESET_WALLETS = {
+      demo: "vines1vzrYbzLMRdu58ou5XTby4qAqVRLmqo36NKPTg",
+      mine: "3ETWi4iyncKgiy8RT1SYdYCd1ATSWnAAT92TedRpxZRy"
+    };
+
+    function fmtVnd(n) {
+      return Math.round(n).toLocaleString("vi-VN") + " đ";
     }
 
-    async function rpcCall(url, method, params) {
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params })
-      });
-      return res.json();
+    function setPreset(val, btn) {
+      document.getElementById("amountUsd").value = val;
+      document.querySelectorAll("#amountPresets .chip").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      calcFees();
     }
 
-    async function inspectWallet() {
-      const url = document.getElementById("network").value;
-      const pubkey = document.getElementById("pubkey").value.trim();
-      const statusEl = document.getElementById("rpcStatus");
-      const balEl = document.getElementById("solBalance");
-      const latEl = document.getElementById("rpcLatency");
-      const txEl = document.getElementById("txList");
-
-      if (!pubkey) return;
-      statusEl.textContent = "Đang gọi Solana RPC...";
-      const t0 = performance.now();
-
-      try {
-        const [balData, sigData] = await Promise.all([
-          rpcCall(url, "getBalance", [pubkey]),
-          rpcCall(url, "getSignaturesForAddress", [pubkey, { limit: 3 }])
-        ]);
-        const ms = Math.round(performance.now() - t0);
-        latEl.textContent = ms + " ms";
-
-        if (balData.error) {
-          statusEl.textContent = "Lỗi RPC: " + balData.error.message;
-          return;
-        }
-        const sol = (balData.result.value / 1e9).toFixed(6);
-        balEl.textContent = sol + " SOL";
-        statusEl.textContent = "Kết nối thành công";
-
-        const sigs = (sigData.result || []);
-        if (sigs.length === 0) {
-          txEl.innerHTML = "Ví chưa có giao dịch nào trên mạng này (ví mới tinh).";
-        } else {
-          const clusterParam = url.includes("devnet") ? "?cluster=devnet" : "";
-          txEl.innerHTML = "<strong>3 giao dịch gần nhất:</strong>" + sigs.map(s => {
-            const shortSig = s.signature.slice(0, 12) + "..." + s.signature.slice(-8);
-            const state = s.err ? "Lỗi" : "OK";
-            return `<div class="tx-item"><a target="_blank" href="https://solscan.io/tx/${s.signature}${clusterParam}">${shortSig}</a><span>${state}</span></div>`;
-          }).join("");
-        }
-      } catch (e) {
-        statusEl.textContent = "Không kết nối được RPC (kiểm tra mạng)";
-      }
+    function onCustomAmount() {
+      document.querySelectorAll("#amountPresets .chip").forEach(b => b.classList.remove("active"));
+      calcFees();
     }
 
     function calcFees() {
       const amount = Math.max(0, Number(document.getElementById("amountUsd").value) || 0);
       const rate = Math.max(1, Number(document.getElementById("vndRate").value) || 26500);
-      const swiftUsd = amount > 0 ? 30 : 0;
-      const solUsd = amount > 0 ? 0.0005 : 0;
-      const savedUsd = Math.max(0, swiftUsd - solUsd);
+      const swiftFeeUsd = amount > 0 ? Math.min(amount, 30) : 0;
+      const solFeeUsd = amount > 0 ? 0.0005 : 0;
+      const swiftNetVnd = Math.max(0, (amount - swiftFeeUsd) * rate);
+      const solNetVnd = Math.max(0, (amount - solFeeUsd) * rate);
+      const savedVnd = Math.max(0, solNetVnd - swiftNetVnd);
+      const pctSaved = amount > 0 ? ((swiftFeeUsd - solFeeUsd) / amount * 100).toFixed(1) : "0.0";
 
-      document.getElementById("swiftFee").textContent =
-        swiftUsd.toFixed(2) + " USD (~" + Math.round(swiftUsd * rate).toLocaleString("vi-VN") + " đ)";
-      document.getElementById("solFee").textContent =
-        "~" + solUsd + " USD (< 15 đ)";
-      document.getElementById("savedVnd").textContent =
-        "+" + Math.round(savedUsd * rate).toLocaleString("vi-VN") + " đ / giao dịch";
+      document.getElementById("swiftNet").textContent = fmtVnd(swiftNetVnd);
+      document.getElementById("swiftFee").textContent = `~${swiftFeeUsd.toFixed(0)} USD (${fmtVnd(swiftFeeUsd * rate)})`;
+      document.getElementById("solNet").textContent = fmtVnd(solNetVnd);
+      document.getElementById("solFee").textContent = "< 15 đ (~0.0005 USD)";
+      document.getElementById("savedVnd").textContent = `+${fmtVnd(savedVnd)} (${pctSaved}% giá trị đơn)`;
+    }
+
+    function loadPresetWallet(key, btn) {
+      document.getElementById("pubkey").value = PRESET_WALLETS[key];
+      document.querySelectorAll("#walletPresets .chip").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      inspectWallet();
+    }
+
+    async function connectPhantom() {
+      if (window.solana && window.solana.isPhantom) {
+        try {
+          const resp = await window.solana.connect();
+          document.getElementById("pubkey").value = resp.publicKey.toString();
+          document.querySelectorAll("#walletPresets .chip").forEach(b => b.classList.remove("active"));
+          inspectWallet();
+        } catch {
+          setStatus("error", "Đã hủy kết nối Phantom");
+        }
+      } else {
+        alert("Trình duyệt chưa cài tiện ích Phantom — bạn vẫn có thể dán trực tiếp địa chỉ ví Solana bất kỳ ở ô bên cạnh.");
+      }
+    }
+
+    function setStatus(state, text) {
+      const dot = document.getElementById("liveDot");
+      dot.className = "live-dot" + (state === "ok" ? "" : " " + state);
+      document.getElementById("rpcStatus").textContent = text;
+    }
+
+    async function rpcFetch(method, params) {
+      let lastErr = null;
+      for (const url of RPC_ENDPOINTS) {
+        try {
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params })
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          if (data.error) throw new Error(data.error.message);
+          return data.result;
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error("RPC unavailable");
+    }
+
+    function formatRelativeTime(unixSec) {
+      if (!unixSec) return "Không rõ";
+      const diff = Math.max(0, Math.floor(Date.now() / 1000) - unixSec);
+      if (diff < 60) return diff + " giây trước";
+      if (diff < 3600) return Math.floor(diff / 60) + " phút trước";
+      if (diff < 86400) return Math.floor(diff / 3600) + " giờ trước";
+      return Math.floor(diff / 86400) + " ngày trước";
+    }
+
+    async function inspectWallet() {
+      const pubkey = document.getElementById("pubkey").value.trim();
+      const txBox = document.getElementById("txContainer");
+      if (!pubkey || pubkey.length < 32) {
+        setStatus("error", "Địa chỉ ví không hợp lệ");
+        return;
+      }
+
+      setStatus("loading", "Đang tra cứu Solana Mainnet...");
+      const t0 = performance.now();
+
+      try {
+        const [balRes, usdcRes, sigRes] = await Promise.all([
+          rpcFetch("getBalance", [pubkey]),
+          rpcFetch("getTokenAccountsByOwner", [pubkey, { mint: USDC_MINT }, { encoding: "jsonParsed" }]),
+          rpcFetch("getSignaturesForAddress", [pubkey, { limit: 5 }])
+        ]);
+
+        const ms = Math.round(performance.now() - t0);
+        setStatus("ok", `Mainnet • ${ms} ms`);
+
+        const sol = (balRes.value / 1e9);
+        document.getElementById("solBalance").textContent =
+          (sol >= 1 ? sol.toFixed(3) : sol.toFixed(5)) + " SOL";
+
+        let usdcTotal = 0;
+        if (usdcRes && Array.isArray(usdcRes.value)) {
+          for (const acc of usdcRes.value) {
+            const uiAmt = acc?.account?.data?.parsed?.info?.tokenAmount?.uiAmount || 0;
+            usdcTotal += Number(uiAmt);
+          }
+        }
+        document.getElementById("usdcBalance").textContent =
+          "$" + usdcTotal.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+        const sigs = sigRes || [];
+        if (sigs.length === 0) {
+          document.getElementById("lastTxAge").textContent = "Chưa có";
+          txBox.innerHTML = `<div class="empty-state">Ví này chưa có giao dịch nào trên Solana Mainnet (ví mới tạo). Thử bấm <strong>"Ví mẫu có giao dịch thật"</strong> ở trên để xem dữ liệu thực tế.</div>`;
+          return;
+        }
+
+        document.getElementById("lastTxAge").textContent = formatRelativeTime(sigs[0].blockTime);
+        txBox.innerHTML = `
+          <table class="tx-table">
+            <thead>
+              <tr>
+                <th>Mã giao dịch (Solscan)</th>
+                <th>Thời gian</th>
+                <th>Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${sigs.map(s => {
+                const shortSig = s.signature.slice(0, 14) + "…" + s.signature.slice(-10);
+                const badge = s.err ? `<span class="pill-err">Thất bại</span>` : `<span class="pill-ok">Thành công</span>`;
+                return `
+                  <tr>
+                    <td><a class="tx-hash" target="_blank" rel="noopener" href="https://solscan.io/tx/${s.signature}">${shortSig} ↗</a></td>
+                    <td>${formatRelativeTime(s.blockTime)}</td>
+                    <td>${badge}</td>
+                  </tr>`;
+              }).join("")}
+            </tbody>
+          </table>`;
+      } catch (e) {
+        setStatus("error", "Không kết nối được Mainnet");
+        txBox.innerHTML = `<div class="empty-state">Tạm thời không truy vấn được dữ liệu mạng Solana (${e.message}). Vui lòng thử lại sau vài giây.</div>`;
+      }
     }
 
     calcFees();
+    inspectWallet();
   </script>
 </body>
 </html>
