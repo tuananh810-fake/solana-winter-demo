@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="./vendor/qrcode.min.js"></script>
   <style>
     :root {
       --bg: #ffffff;
@@ -399,6 +400,54 @@
     .callout-icon { font-size: 16px; line-height: 1.4; flex-shrink: 0; }
     .callout p { color: var(--ink-secondary); margin-top: 3px; }
 
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .pay-grid {
+      display: grid;
+      grid-template-columns: 168px minmax(0, 1fr);
+      gap: 20px;
+      align-items: center;
+    }
+    @media (max-width: 640px) { .pay-grid { grid-template-columns: 1fr; justify-items: center; } }
+    .qr-box {
+      width: 168px;
+      height: 168px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qr-box svg { width: 100%; height: 100%; display: block; }
+    .uri-box {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      word-break: break-all;
+      margin: 10px 0 12px;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .exposure-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    @media (max-width: 640px) { .exposure-grid { grid-template-columns: 1fr; } }
+    .exp-item {
+      font-size: 12.5px;
+      padding: 9px 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+    }
+    .exp-item strong { display: block; color: var(--ink); font-size: 12.5px; margin-bottom: 2px; }
     footer {
       margin-top: 40px;
       padding-top: 16px;
@@ -460,7 +509,7 @@
             <input id="amountUsd" type="number" value="300" min="1" step="1" oninput="onCustomAmount()" />
           </div>
           <div class="field">
-            <label for="vndRate">Tỷ giá tham khảo (VND / USD)</label>
+            <label for="vndRate">Tỷ giá tham khảo (VND / USD) · <button type="button" style="background:none;border:none;color:var(--blue);cursor:pointer;font-size:11.5px;padding:0;" onclick="setFx(25500)">25.5k</button> · <button type="button" style="background:none;border:none;color:var(--blue);cursor:pointer;font-size:11.5px;padding:0;" onclick="setFx(26000)">26k</button> · <button type="button" style="background:none;border:none;color:var(--blue);cursor:pointer;font-size:11.5px;padding:0;" onclick="setFx(26500)">26.5k</button></label>
             <input id="vndRate" type="number" value="26500" step="100" oninput="calcFees()" />
           </div>
         </div>
@@ -504,10 +553,40 @@
       </div>
     </section>
 
-    <!-- SECTION 2: Real Solana Wallet + USDC + Recent Tx + Privacy Exposure -->
+    <!-- SECTION 2: Zero-Cost Pure Client-Side Solana Pay USDC Invoice & QR -->
     <section class="section">
       <div class="section-head">
-        <h2>2. Tra cứu ví &amp; Đánh giá mức độ lộ dữ liệu trên Mainnet</h2>
+        <h2>2. Tạo yêu cầu nhận USDC chuẩn Solana Pay (Offline SVG QR)</h2>
+        <span>Quét bằng Phantom / Solflare · 0 phí API</span>
+      </div>
+
+      <div class="card">
+        <div class="pay-grid">
+          <div class="qr-box" id="solanaPayQr" aria-label="Mã QR thanh toán USDC chuẩn Solana Pay"></div>
+          <div style="width:100%;">
+            <div class="field" style="margin-bottom:10px;">
+              <label for="invoiceMemo">Nội dung thanh toán (Memo gửi khách)</label>
+              <input id="invoiceMemo" type="text" value="Freelance Milestone #1" maxlength="64" oninput="renderSolanaPayQr()" />
+            </div>
+            <div style="font-size:13px;color:var(--ink-secondary);">
+              Nhận <strong id="qrSummaryAmt" style="color:var(--ink);">300 USDC</strong> vào ví <code id="qrSummaryWallet" style="font-family:'JetBrains Mono',monospace;font-size:12px;">--</code> (chuẩn <span style="font-weight:500;">Solana Pay SPL-USDC</span>, vẽ QR hoàn toàn trên trình duyệt).
+            </div>
+            <div class="uri-box" id="solanaPayUri">--</div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" onclick="copySolanaPayUri()">Copy Link Solana Pay</button>
+              <button type="button" class="btn" onclick="copyClientInvoice('en')">Copy Invoice (EN)</button>
+              <button type="button" class="btn" onclick="copyClientInvoice('vi')">Copy Đòi tiền (VI)</button>
+              <button type="button" class="btn" onclick="downloadQrSvg()">Tải QR (.svg)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: Real Solana Wallet + USDC + Recent Tx + Privacy Exposure -->
+    <section class="section">
+      <div class="section-head">
+        <h2>3. Tra cứu ví &amp; Phân tích mức độ lộ dữ liệu trên Mainnet</h2>
         <span>Dữ liệu trực tiếp qua RPC dự phòng</span>
       </div>
 
@@ -518,9 +597,10 @@
         </div>
 
         <div class="search-row">
-          <input id="pubkey" type="text" value="86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY" placeholder="Dán địa chỉ ví Solana Base58 bất kỳ..." />
+          <input id="pubkey" type="text" value="86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY" placeholder="Dán địa chỉ ví Solana Base58 bất kỳ (nhấn Enter để tra cứu)..." onkeydown="if(event.key==='Enter'){event.preventDefault();inspectWallet();}" oninput="renderSolanaPayQr()" />
           <button type="button" class="btn btn-primary" onclick="inspectWallet()">Kiểm tra ví</button>
           <button type="button" class="btn" onclick="copyAddress()">Copy ví</button>
+          <button type="button" class="btn" onclick="shareCheckLink()">Chia sẻ link</button>
           <button type="button" class="btn" onclick="connectPhantom()">Nối Phantom</button>
         </div>
 
@@ -546,6 +626,7 @@
         <div id="txContainer">
           <div class="empty-state">Đang tải dữ liệu trực tiếp từ Solana Mainnet...</div>
         </div>
+        <div id="exposureBox"></div>
 
         <div class="callout">
           <div class="callout-icon">🔒</div>
@@ -559,14 +640,15 @@
       </div>
     </section>
 
-    <!-- SECTION 3: Public SPL vs Token-2022 Confidential Transfers -->
+    <!-- SECTION 4: Public SPL vs Token-2022 Confidential Transfers -->
     <section class="section">
       <div class="section-head">
-        <h2>3. Đối chiếu: SPL Token mặc định vs. Token-2022 Confidential Transfers</h2>
+        <h2>4. Đối chiếu: SPL Token mặc định vs. Token-2022 Confidential Transfers</h2>
         <span>Lý do quyền riêng tư cần thiết cho trả lương / bounty</span>
       </div>
 
       <div class="card" style="padding: 12px 20px;">
+        <div class="table-wrap">
         <table class="tx-table" style="margin-top:0;">
           <thead>
             <tr>
@@ -598,6 +680,7 @@
             </tr>
           </tbody>
         </table>
+        </div>
       </div>
     </section>
 
@@ -650,6 +733,97 @@
       calcFees();
     }
 
+    function setFx(rate) {
+      document.getElementById("vndRate").value = rate;
+      calcFees();
+    }
+
+    function buildSolanaPayUri() {
+      const wallet = (document.getElementById("pubkey").value || "").trim();
+      const amount = Math.max(0.01, Number(document.getElementById("amountUsd").value) || 0);
+      const memo = (document.getElementById("invoiceMemo")?.value || "").trim();
+      const valid = BASE58_RE.test(wallet);
+      const targetWallet = valid ? wallet : PRESET_WALLETS.mine;
+      const params = new URLSearchParams();
+      params.set("amount", String(Number(amount.toFixed(2))));
+      params.set("spl-token", USDC_MINT);
+      params.set("label", "SolCheck VN");
+      if (memo) params.set("memo", memo);
+      return {
+        wallet: targetWallet,
+        amount: Number(amount.toFixed(2)),
+        memo,
+        uri: `solana:${targetWallet}?${params.toString().replace(/\+/g, "%20")}`
+      };
+    }
+
+    function renderSolanaPayQr() {
+      const info = buildSolanaPayUri();
+      const uriEl = document.getElementById("solanaPayUri");
+      const amtEl = document.getElementById("qrSummaryAmt");
+      const walEl = document.getElementById("qrSummaryWallet");
+      const box = document.getElementById("solanaPayQr");
+      if (uriEl) uriEl.textContent = info.uri;
+      if (amtEl) amtEl.textContent = `${info.amount.toLocaleString("en-US")} USDC`;
+      if (walEl) walEl.textContent = info.wallet.slice(0, 6) + "…" + info.wallet.slice(-6);
+      if (box && typeof window.qrcode === "function") {
+        const qr = window.qrcode(0, "M");
+        qr.addData(info.uri);
+        qr.make();
+        box.innerHTML = qr.createSvgTag({ scalable: true, margin: 1 });
+      }
+    }
+
+    async function copySolanaPayUri() {
+      const { uri } = buildSolanaPayUri();
+      try {
+        await navigator.clipboard.writeText(uri);
+        showToast("Đã copy liên kết Solana Pay USDC chuẩn mở trực tiếp bằng Phantom / Solflare.", "ok");
+      } catch {
+        showToast(uri, "ok");
+      }
+    }
+
+    async function copyClientInvoice(lang) {
+      const { wallet, amount, memo, uri } = buildSolanaPayUri();
+      const rate = Math.max(1, Number(document.getElementById("vndRate").value) || 26500);
+      const vndEst = fmtVnd(amount * rate);
+      const text = lang === "en"
+        ? `Hi! Here are my USDC (Solana) payment details for "${memo || "Milestone"}":\n• Amount: ${amount} USDC (SPL on Solana — ~$0.0005 network fee, ~0.4s finality)\n• Wallet: ${wallet}\n• Solana Pay URI (scan/open in Phantom or Solflare): ${uri}\nThank you!`
+        : `Chào bạn, gửi bạn thông tin thanh toán USDC trên mạng Solana cho "${memo || "Milestone"}":\n• Số tiền: ${amount} USDC (~${vndEst}, phí mạng < 15 đ)\n• Địa chỉ ví Solana: ${wallet}\n• Link Solana Pay: ${uri}\nCảm ơn bạn!`;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(lang === "en" ? "Đã copy mẫu Invoice tiếng Anh sẵn sàng gửi khách quốc tế!" : "Đã copy mẫu yêu cầu thanh toán tiếng Việt!", "ok");
+      } catch {
+        showToast(text, "ok");
+      }
+    }
+
+    function downloadQrSvg() {
+      const svg = document.querySelector("#solanaPayQr svg");
+      if (!svg) return;
+      const blob = new Blob([svg.outerHTML], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "solcheck-solana-pay-usdc-qr.svg";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Đã tải mã QR thanh toán USDC (.svg).", "ok");
+    }
+
+    async function shareCheckLink() {
+      const wallet = document.getElementById("pubkey").value.trim();
+      const amount = document.getElementById("amountUsd").value.trim();
+      const url = `${window.location.origin}${window.location.pathname}?wallet=${encodeURIComponent(wallet)}&amount=${encodeURIComponent(amount)}`;
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast("Đã copy link chia sẻ SolCheck VN (kèm địa chỉ ví & số tiền).", "ok");
+      } catch {
+        showToast(url, "ok");
+      }
+    }
+
     function calcFees() {
       const amount = Math.max(0, Number(document.getElementById("amountUsd").value) || 0);
       const rate = Math.max(1, Number(document.getElementById("vndRate").value) || 26500);
@@ -671,6 +845,7 @@
       document.getElementById("solNet").textContent = fmtVnd(solNetVnd);
       document.getElementById("solFee").textContent = "< 15 đ (~$0.0005)";
       document.getElementById("savedVnd").textContent = `+${fmtVnd(savedVnd)} / lần (${pctSaved}%) · +${fmtVnd(yearlySavedVnd)} / năm`;
+      renderSolanaPayQr();
     }
 
     function loadPresetWallet(key, btn) {
@@ -803,18 +978,29 @@
         }
 
         const sigs = sigRes || [];
+        const expBox = document.getElementById("exposureBox");
+        renderSolanaPayQr();
         if (sigs.length === 0) {
           document.getElementById("lastTxAge").textContent = "Chưa có";
-          document.getElementById("privacyLevel").textContent = "Công khai (chưa có tx)";
-          document.getElementById("privacyLevel").style.color = "var(--ink-secondary)";
+          document.getElementById("privacyLevel").textContent = "Thấp (ví mới)";
+          document.getElementById("privacyLevel").style.color = "var(--green)";
           txBox.innerHTML = `<div class="empty-state">Ví này chưa có giao dịch nào trên Solana Mainnet (ví mới tạo). Thử bấm <strong>"Ví mẫu có giao dịch thật"</strong> ở trên để xem lịch sử giao dịch thực tế.</div>`;
+          if (expBox) {
+            expBox.innerHTML = `
+              <div class="exposure-grid">
+                <div class="exp-item"><strong>1. Số dư &amp; Tài sản</strong>Hiện đang trống (0 SOL) — chưa lộ nguồn tiền.</div>
+                <div class="exp-item"><strong>2. Dấu vết thời gian</strong>Chưa phát sinh lịch sử giờ giao dịch công khai.</div>
+                <div class="exp-item"><strong>3. Khuyến nghị</strong>Tách riêng ví nhận freelance và ví lưu trữ chính để giảm liên kết địa chỉ.</div>
+              </div>`;
+          }
           return;
         }
 
         document.getElementById("lastTxAge").textContent = formatRelativeTime(sigs[0].blockTime);
-        document.getElementById("privacyLevel").textContent = "Lộ 100% lịch sử";
+        document.getElementById("privacyLevel").textContent = "Cao · Lộ 3/3 chỉ số";
         document.getElementById("privacyLevel").style.color = "var(--red)";
         txBox.innerHTML = `
+          <div class="table-wrap">
           <table class="tx-table">
             <thead>
               <tr>
@@ -836,15 +1022,37 @@
                   </tr>`;
               }).join("")}
             </tbody>
-          </table>`;
+          </table>
+          </div>`;
+        if (expBox) {
+          expBox.innerHTML = `
+            <div class="exposure-grid">
+              <div class="exp-item"><strong>1. Số dư công khai</strong>Bất kỳ ai cũng đọc trực tiếp ${(sol >= 1 ? sol.toFixed(3) : sol.toFixed(5))} SOL trên Mainnet.</div>
+              <div class="exp-item"><strong>2. Khung giờ &amp; tần suất</strong>Đã ghi nhận ${sigs.length}+ giao dịch gần nhất (mới nhất: ${esc(formatRelativeTime(sigs[0].blockTime))}).</div>
+              <div class="exp-item"><strong>3. Giải pháp riêng tư</strong>Tách ví nhận bounty/lương và hướng tới chuẩn <strong>Token-2022 Confidential Transfers</strong>.</div>
+            </div>`;
+        }
       } catch (e) {
         setStatus("error", "Không kết nối được Mainnet");
         txBox.innerHTML = `<div class="empty-state">Tạm thời không truy vấn được dữ liệu mạng Solana (${esc(e.message)}). <button type="button" class="btn" style="margin-left:8px;padding:4px 10px;font-size:12.5px;" onclick="inspectWallet()">Thử lại</button></div>`;
       }
     }
 
-    calcFees();
-    inspectWallet();
+    (function bootFromQuery() {
+      const qs = new URLSearchParams(window.location.search);
+      const qWallet = (qs.get("wallet") || "").trim();
+      const qAmt = Number(qs.get("amount"));
+      if (Number.isFinite(qAmt) && qAmt > 0) {
+        document.getElementById("amountUsd").value = qAmt;
+        document.querySelectorAll("#amountPresets .chip").forEach(b => b.classList.remove("active"));
+      }
+      if (BASE58_RE.test(qWallet)) {
+        document.getElementById("pubkey").value = qWallet;
+        document.querySelectorAll("#walletPresets .chip").forEach(b => b.classList.remove("active"));
+      }
+      calcFees();
+      inspectWallet();
+    })();
   </script>
 </body>
 </html>
