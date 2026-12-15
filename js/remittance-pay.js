@@ -44,6 +44,16 @@ function onCustomAmount() {
   calcFees();
 }
 
+function onPayAmountChange() {
+  const payEl = document.getElementById("payAmountUsd");
+  const mainEl = document.getElementById("amountUsd");
+  if (payEl && mainEl) {
+    mainEl.value = payEl.value;
+  }
+  document.querySelectorAll("#amountPresets .chip").forEach((b) => b.classList.remove("active"));
+  calcFees();
+}
+
 function setFx(rate) {
   document.getElementById("vndRate").value = rate;
   calcFees();
@@ -140,7 +150,12 @@ async function shareCheckLink() {
 }
 
 function calcFees() {
-  const amount = Math.max(0, Number(document.getElementById("amountUsd").value) || 0);
+  const mainEl = document.getElementById("amountUsd");
+  const payEl = document.getElementById("payAmountUsd");
+  if (payEl && document.activeElement !== payEl && mainEl) {
+    payEl.value = mainEl.value;
+  }
+  const amount = Math.max(0, Number(mainEl.value) || 0);
   const rate = Math.max(1, Number(document.getElementById("vndRate").value) || 26500);
   const r = window.SolCheckCore.computeRemittanceSavings({ amountUsd: amount, fxVnd: rate });
 

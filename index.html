@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <script src="./vendor/qrcode.min.js?v=2.3.1"></script>
-  <link rel="stylesheet" href="./styles.css?v=2.3.1">
+  <script src="./vendor/qrcode.min.js?v=2.3.2"></script>
+  <link rel="stylesheet" href="./styles.css?v=2.3.2">
 </head>
 <body>
   <nav class="topbar">
@@ -118,9 +118,15 @@
         <div class="pay-grid">
           <div class="qr-box" id="solanaPayQr" aria-label="Mã QR thanh toán USDC chuẩn Solana Pay"></div>
           <div style="width:100%;">
-            <div class="field" style="margin-bottom:10px;">
-              <label for="invoiceMemo">Nội dung thanh toán (Message &amp; Memo gửi khách)</label>
-              <input id="invoiceMemo" type="text" value="Freelance Milestone #1" maxlength="64" oninput="renderSolanaPayQr()" />
+            <div class="pay-fields">
+              <div class="field">
+                <label for="payAmountUsd">Số tiền (USDC)</label>
+                <input id="payAmountUsd" type="number" value="300" min="0.01" step="1" oninput="onPayAmountChange()" />
+              </div>
+              <div class="field">
+                <label for="invoiceMemo">Nội dung thanh toán (Message &amp; Memo gửi khách)</label>
+                <input id="invoiceMemo" type="text" value="Freelance Milestone #1" maxlength="64" oninput="renderSolanaPayQr()" />
+              </div>
             </div>
             <div style="font-size:13px;color:var(--ink-secondary);">
               Nhận <strong id="qrSummaryAmt" style="color:var(--ink);">300 USDC</strong> vào ví <code id="qrSummaryWallet" style="font-family:'JetBrains Mono',monospace;font-size:12px;">--</code> (chuẩn <span style="font-weight:500;">Solana Pay SPL-USDC</span>, vẽ QR 100% trên trình duyệt).
@@ -267,9 +273,9 @@
     </footer>
   </main>
 
-  <script src="./js/solana-pda.js?v=2.3.1"></script>
-  <script src="./js/solcheck-core.js?v=2.3.1"></script>
-  <script src="./js/remittance-pay.js?v=2.3.1"></script>
-  <script src="./js/wallet-inspector.js?v=2.3.1"></script>
+  <script src="./js/solana-pda.js?v=2.3.2"></script>
+  <script src="./js/solcheck-core.js?v=2.3.2"></script>
+  <script src="./js/remittance-pay.js?v=2.3.2"></script>
+  <script src="./js/wallet-inspector.js?v=2.3.2"></script>
 </body>
 </html>

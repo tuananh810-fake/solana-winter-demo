@@ -242,6 +242,8 @@ h1 { font-size: 32px; font-weight: 700; letter-spacing: -0.025em; line-height: 1
 .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .pay-grid { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 20px; align-items: center; }
 @media (max-width: 640px) { .pay-grid { grid-template-columns: 1fr; justify-items: center; } }
+.pay-fields { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 10px; margin-bottom: 10px; }
+@media (max-width: 640px) { .pay-fields { grid-template-columns: 1fr; } }
 .qr-box {
   width: 168px; height: 168px; padding: 10px; border-radius: 10px; border: 1px solid var(--border-strong);
   background: #fff; display: flex; align-items: center; justify-content: center;
