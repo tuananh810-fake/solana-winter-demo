@@ -45,9 +45,14 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px 10px;
   font-size: 13px;
   color: var(--ink-secondary);
+}
+@media (max-width: 560px) {
+  .topbar { padding: 10px 14px; }
+  .topbar-crumb { display: none; }
 }
 .topbar-left { display: flex; align-items: center; gap: 8px; font-weight: 500; color: var(--ink); }
 .brand-mark {

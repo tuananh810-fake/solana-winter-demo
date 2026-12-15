@@ -68,7 +68,7 @@ async function rpcFetch(method, params, timeoutMs = 8000) {
       if (!res.ok) throw new Error("HTTP " + res.status);
       const data = await res.json();
       if (data.error) throw new Error(data.error.message || "RPC error");
-      return { result: data.result, source: url.includes("helius") ? "Helius RPC" : "PublicNode Mainnet" };
+      return { result: data.result, source: url.includes("helius") ? "Helius RPC" : "Mainnet" };
     } catch (err) {
       clearTimeout(timer);
       lastErr = err;
@@ -136,9 +136,10 @@ function renderAuditSnapshot(snap) {
   } else {
     solEl.textContent = solFmt;
     const stableParts = [];
-    if (stable.usdc > 0) stableParts.push(`${stable.usdc.toLocaleString("en-US", { maximumFractionDigits: 2 })} USDC`);
-    if (stable.usdt > 0) stableParts.push(`${stable.usdt.toLocaleString("en-US", { maximumFractionDigits: 2 })} USDT`);
-    if (stable.pyusd > 0) stableParts.push(`${stable.pyusd.toLocaleString("en-US", { maximumFractionDigits: 2 })} PYUSD`);
+    const fmtStable = (v) => v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    if (stable.usdc > 0) stableParts.push(`${fmtStable(stable.usdc)} USDC`);
+    if (stable.usdt > 0) stableParts.push(`${fmtStable(stable.usdt)} USDT`);
+    if (stable.pyusd > 0) stableParts.push(`${fmtStable(stable.pyusd)} PYUSD`);
     m2Label.textContent = stableParts.length > 1 ? "Stablecoin (ATA PDA Live)" : "Số dư USDC (ATA PDA Live)";
     usdcEl.textContent = stableParts.length ? stableParts.join(" + ") : "0.00 USDC";
     lastTxEl.textContent = sigs.length ? formatRelativeTime(sigs[0].blockTime) : "Chưa có";
