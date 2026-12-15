@@ -1,4 +1,4 @@
-name: SolCheck VN v2.3 CI
+name: SolCheck VN v2.4 CI
 
 on:
   push:
@@ -17,5 +17,5 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Run SolCheck VN v2.3 unit, PDA & parity tests
-        run: node --test test/solcheck.test.js
+      - name: Run SolCheck VN v2.4 unit, PDA, risk, Worker security & parity tests
+        run: node --test test/solcheck.test.js test/helius-proxy.test.js

@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SolCheck VN v2.3 — Phí nhận USDC Solana, QR Pay &amp; Kiểm tra Riêng tư Mainnet</title>
+  <title>SolCheck VN v2.4 — Phí nhận USDC Solana, QR Pay &amp; Quét Rủi ro Ví Mainnet</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2337352f'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700' font-size='18'>S</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <script src="./vendor/qrcode.min.js?v=2.3.2"></script>
-  <link rel="stylesheet" href="./styles.css?v=2.3.2">
+  <script src="./vendor/qrcode.min.js?v=2.4.0"></script>
+  <link rel="stylesheet" href="./styles.css?v=2.4.0">
 </head>
 <body>
   <nav class="topbar">
     <div class="topbar-left">
       <span class="brand-mark">S</span>
       <span>SolCheck VN</span>
-      <span class="ver-pill">v2.3</span>
+      <span class="ver-pill">v2.4</span>
       <span class="crumb-sep topbar-crumb">/</span>
       <span class="topbar-crumb" style="color: var(--ink-secondary); font-weight: 400;">Winter Challenge</span>
     </div>
@@ -199,15 +199,20 @@
           <div class="empty-state">Đang tính PDA ATA &amp; tải dữ liệu trực tiếp từ Solana Mainnet...</div>
         </div>
         <div id="exposureBox"></div>
+        <div id="riskScanBox"></div>
 
         <details class="adv-rpc">
-          <summary>Tùy chọn nâng cao: Dùng Helius RPC API Key riêng (không bắt buộc)</summary>
+          <summary>Tùy chọn nâng cao: Cloudflare Worker Proxy (Helius Free DAS) &amp; RPC riêng</summary>
           <p style="margin-top:6px;">
-            Mặc định SolCheck VN tự tính <strong>Associated Token Account (PDA Ed25519)</strong> ngay trên trình duyệt để đọc USDC / USDT / PYUSD qua non-indexed RPC hoàn toàn miễn phí. Nếu bạn muốn tăng tốc qua nút Helius riêng, dán key vào đây (chỉ lưu trong bộ nhớ phiên hiện tại, không gửi ra ngoài).
+            Mặc định trên GitHub Pages tĩnh, SolCheck VN chạy <strong>100% Browser RPC</strong> (tự tính PDA Ed25519 đọc USDC / USDT / PYUSD, không cần API key). Để quét <strong>toàn bộ SPL token rác &amp; quyền delegate rủi ro</strong> mà không lộ API key ở trình duyệt, hãy nối URL <strong>Cloudflare Worker Proxy</strong> (<code>worker/helius-das-proxy.js</code>, free tier) ở dưới:
           </p>
           <div class="adv-rpc-row">
-            <input id="heliusKeyInput" type="password" placeholder="Dán Helius API key (tùy chọn)..." autocomplete="off" />
-            <button type="button" class="btn btn-sm" onclick="inspectWallet(true)">Áp dụng &amp; Quét lại</button>
+            <input id="proxyUrlInput" type="url" placeholder="https://solcheck-helius-das-proxy.<you>.workers.dev (tùy chọn)..." autocomplete="off" />
+            <button type="button" class="btn btn-sm" onclick="inspectWallet(true)">Áp dụng Proxy &amp; Quét lại</button>
+          </div>
+          <div class="adv-rpc-row">
+            <input id="heliusKeyInput" type="password" placeholder="Hoặc Helius RPC key cục bộ (chỉ giữ trong RAM phiên này)..." autocomplete="off" />
+            <button type="button" class="btn btn-sm" onclick="inspectWallet(true)">Dùng RPC Key</button>
           </div>
         </details>
 
@@ -268,14 +273,15 @@
     </section>
 
     <footer>
-      <span>SolCheck VN v2.3 • Built for Superteam Vietnam Winter Challenge (#WinterChallenge #RaceUpdates)</span>
+      <span>SolCheck VN v2.4 • Built for Superteam Vietnam Winter Challenge &amp; Instagrant</span>
       <a href="https://github.com/tuananh810-fake/solana-winter-demo" target="_blank" rel="noopener">Mã nguồn trên GitHub ↗</a>
     </footer>
   </main>
 
-  <script src="./js/solana-pda.js?v=2.3.2"></script>
-  <script src="./js/solcheck-core.js?v=2.3.2"></script>
-  <script src="./js/remittance-pay.js?v=2.3.2"></script>
-  <script src="./js/wallet-inspector.js?v=2.3.2"></script>
+  <script src="./js/solana-pda.js?v=2.4.0"></script>
+  <script src="./js/solcheck-core.js?v=2.4.0"></script>
+  <script src="./js/risk-analyzer.js?v=2.4.0"></script>
+  <script src="./js/remittance-pay.js?v=2.4.0"></script>
+  <script src="./js/wallet-inspector.js?v=2.4.0"></script>
 </body>
 </html>

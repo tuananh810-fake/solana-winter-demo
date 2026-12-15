@@ -1,0 +1,4 @@
+# Copy to worker/.dev.vars (gitignored) for local `npx wrangler dev --config worker/wrangler.toml`
+HELIUS_API_KEY=your_helius_free_api_key_here
+ALLOWED_ORIGINS=https://tuananh810-fake.github.io,http://localhost:3000,http://127.0.0.1:3000
+RATE_LIMIT_MAX=20

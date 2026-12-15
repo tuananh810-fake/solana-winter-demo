@@ -121,11 +121,11 @@ test('maskElGamalCiphertext produces deterministic ciphertext preview', () => {
   assert.match(a, /^ct: 0x[0-9a-f]{6}…[0-9a-f]{4}$/);
 });
 
-test('modular frontend assets stay linked cleanly and wire SolCheckCore + SolanaPDA', () => {
+test('modular frontend assets stay linked cleanly and wire SolCheckCore + SolanaPDA + SolCheckRisk', () => {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const remJs = fs.readFileSync(path.join(ROOT, 'js/remittance-pay.js'), 'utf8');
   const walJs = fs.readFileSync(path.join(ROOT, 'js/wallet-inspector.js'), 'utf8');
-  for (const rel of ['styles.css', 'js/solana-pda.js', 'js/solcheck-core.js', 'js/remittance-pay.js', 'js/wallet-inspector.js']) {
+  for (const rel of ['styles.css', 'js/solana-pda.js', 'js/solcheck-core.js', 'js/risk-analyzer.js', 'js/remittance-pay.js', 'js/wallet-inspector.js']) {
     assert.ok(fs.existsSync(path.join(ROOT, rel)), `Missing modular file: ${rel}`);
     assert.ok(html.includes(rel), `index.html must reference ${rel}`);
   }
@@ -133,19 +133,22 @@ test('modular frontend assets stay linked cleanly and wire SolCheckCore + Solana
   assert.ok(remJs.includes('buildSolanaPayUsdcUri'));
   assert.ok(walJs.includes('window.SolanaPDA') && walJs.includes('deriveAssociatedTokenAddress'));
   assert.ok(walJs.includes('window.SolCheckCore') && walJs.includes('evaluatePrivacyExposure'));
+  assert.ok(walJs.includes('window.SolCheckRisk') && walJs.includes('analyzeBrowserFallback'));
 });
 
-test('anti-monolith gate keeps every first-party source file <= 350 LOC', () => {
-  const files = ['index.html', 'styles.css', 'js/solana-pda.js', 'js/solcheck-core.js', 'js/remittance-pay.js', 'js/wallet-inspector.js'];
+test('anti-monolith gate keeps every first-party source file <= 350 LOC and AGENTS.md compact', () => {
+  const files = ['index.html', 'styles.css', 'js/solana-pda.js', 'js/solcheck-core.js', 'js/risk-analyzer.js', 'js/remittance-pay.js', 'js/wallet-inspector.js'];
   for (const rel of files) {
     const lines = fs.readFileSync(path.join(ROOT, rel), 'utf8').split(/\r?\n/).length;
     assert.ok(lines <= 350, `${rel} has ${lines} LOC (limit: 350)`);
   }
+  const agentsLines = fs.readFileSync(path.join(ROOT, 'AGENTS.md'), 'utf8').split(/\r?\n/).length;
+  assert.ok(agentsLines > 10 && agentsLines <= 50, `AGENTS.md should be compact (~30 lines), got ${agentsLines}`);
 });
 
-test('cross-artifact version parity matches APP_VERSION across HTML, README, and CI', () => {
+test('cross-artifact version parity matches APP_VERSION across HTML, README, AGENTS, and CI', () => {
   const vTag = `v${core.APP_VERSION}`;
-  for (const rel of ['index.html', 'README.md', '.github/workflows/ci.yml']) {
+  for (const rel of ['index.html', 'README.md', 'AGENTS.md', '.github/workflows/ci.yml']) {
     const content = fs.readFileSync(path.join(ROOT, rel), 'utf8');
     assert.ok(content.includes(vTag), `${rel} must reference ${vTag}`);
   }

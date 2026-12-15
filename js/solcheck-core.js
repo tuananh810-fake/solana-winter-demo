@@ -1,5 +1,5 @@
 /**
- * Pure deterministic domain core for SolCheck VN v2.3.
+ * Pure deterministic domain core for SolCheck VN v2.4.
  * Single source of truth used by both Browser runtime and Node.js unit tests.
  */
 (function (root, factory) {
@@ -9,7 +9,7 @@
     root.SolCheckCore = factory();
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
-  const APP_VERSION = '2.3';
+  const APP_VERSION = '2.4';
   const TOKEN_PROGRAM_ID = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
   const TOKEN_2022_PROGRAM_ID = 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb';
   const ASSOCIATED_TOKEN_PROGRAM_ID = 'ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL';

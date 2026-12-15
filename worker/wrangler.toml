@@ -1,0 +1,13 @@
+name = "solcheck-helius-das-proxy"
+main = "helius-das-proxy.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+# Comma-separated browser origins allowed to call this proxy (never use '*' in production)
+ALLOWED_ORIGINS = "https://tuananh810-fake.github.io,http://localhost:3000,http://127.0.0.1:3000,http://localhost:4173,http://127.0.0.1:4173"
+RATE_LIMIT_MAX = "20"
+
+# Set your free Helius API key securely as an encrypted Worker secret (NEVER commit it):
+#   npx wrangler secret put HELIUS_API_KEY --config worker/wrangler.toml
+# For multi-region strict throttling on Cloudflare Free Tier, also attach 1 free WAF Rate Limiting rule.
