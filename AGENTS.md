@@ -4,7 +4,7 @@
 Zero-backend Vietnamese Solana remittance comparator, offline Solana Pay USDC SVG QR generator, and live Mainnet wallet privacy/risk auditor (GitHub Pages + optional Cloudflare Worker Helius Free DAS proxy). Vanilla HTML/CSS/JS, zero npm build deps, Node 22+ built-in test runner.
 
 ## Key Files
-- `index.html` / `styles.css` — Single-page Notion-grade responsive UI (Desktop + Mobile 375px, `?v=2.4.0`).
+- `index.html` / `styles.css` — Single-page Notion-grade responsive UI (Desktop + Mobile 375px, `?v=2.4.1`).
 - `js/solcheck-core.js` — UMD deterministic math: VND remittance savings, RFC-3986 Solana Pay URI, stablecoin parser, UTC+7 timezone & privacy scoring.
 - `js/solana-pda.js` — Zero-dependency Ed25519 off-curve ATA PDA derivation (WebCrypto SHA-256 + BigInt).
 - `js/risk-analyzer.js` — UMD SPL spam/phishing token & risky delegate classifier (Helius DAS + browser RPC fallback).

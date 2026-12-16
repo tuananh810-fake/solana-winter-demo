@@ -54,6 +54,32 @@ function onPayAmountChange() {
   calcFees();
 }
 
+function syncWalletInputs(val, sourceId) {
+  const payEl = document.getElementById("payWallet");
+  const pubEl = document.getElementById("pubkey");
+  if (payEl && sourceId !== "payWallet" && document.activeElement !== payEl) {
+    payEl.value = val;
+  }
+  if (pubEl && sourceId !== "pubkey" && document.activeElement !== pubEl) {
+    pubEl.value = val;
+  }
+  const hintEl = document.getElementById("payWalletHint");
+  if (hintEl && window.SolCheckCore) {
+    const trimmed = String(val || "").trim();
+    hintEl.textContent = trimmed && !window.SolCheckCore.isValidSolanaAddress(trimmed)
+      ? "Nhập đủ 32–44 ký tự địa chỉ Solana Base58 hợp lệ để cập nhật mã QR."
+      : "";
+  }
+}
+
+function onPayWalletChange() {
+  const payEl = document.getElementById("payWallet");
+  if (!payEl) return;
+  syncWalletInputs(payEl.value, "payWallet");
+  document.querySelectorAll("#walletPresets .chip").forEach((b) => b.classList.remove("active"));
+  renderSolanaPayQr();
+}
+
 function setFx(rate) {
   document.getElementById("vndRate").value = rate;
   calcFees();

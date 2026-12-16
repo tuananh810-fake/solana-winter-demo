@@ -20,7 +20,7 @@ function getActiveRpcEndpoints() {
 }
 
 function loadPresetWallet(key, btn) {
-  document.getElementById("pubkey").value = PRESET_WALLETS[key];
+  syncWalletInputs(PRESET_WALLETS[key], "preset");
   document.querySelectorAll("#walletPresets .chip").forEach((b) => b.classList.remove("active"));
   if (btn) btn.classList.add("active");
   inspectWallet();
@@ -35,7 +35,7 @@ async function connectPhantom() {
   if (window.solana && window.solana.isPhantom) {
     try {
       const resp = await window.solana.connect();
-      document.getElementById("pubkey").value = resp.publicKey.toString();
+      syncWalletInputs(resp.publicKey.toString(), "phantom");
       document.querySelectorAll("#walletPresets .chip").forEach((b) => b.classList.remove("active"));
       showToast("Đã kết nối ví Phantom thành công!", "ok");
       inspectWallet();
@@ -153,7 +153,7 @@ function renderRiskScanBox(liveRisk) {
       `<li class="risk-row"><div class="risk-row-main"><strong>SPL Rác/Giả: ${esc(t.symbol)}</strong> (${esc(t.name)}) — ${esc(t.signals.map((s) => s.labelVi).join("; "))}<div class="risk-meta">Mint: ${esc(t.mint.slice(0, 8))}…${esc(t.mint.slice(-6))}</div></div><span class="${t.riskLevel === "HIGH" ? "pill-err" : "pill-warn"}">${esc(t.riskLevel)}</span></li>`
     )
   ];
-  box.innerHTML = `<div class="risk-panel"><div class="risk-head"><div class="risk-title"><span>Quét SPL rác &amp; Ủy quyền (Delegate)</span><span class="badge-source">${esc(modeLabel)}</span><span class="${pillCls}">${esc(risk.labelVi)}</span></div><button type="button" class="btn btn-sm" onclick="toggleDemoDasPreview()">${demoDasPreviewMode ? "Quay lại dữ liệu thật" : "Xem mẫu cảnh báo DAS"}</button></div><div>${esc(risk.fallbackNote || risk.summaryVi)}</div>${rows.length ? `<ul class="risk-list">${rows.join("")}</ul>` : ""}</div>`;
+  box.innerHTML = `<div class="risk-panel"><div class="risk-head"><div class="risk-title"><span>Quét SPL rác &amp; Ủy quyền (Delegate)</span><span class="badge-source">${esc(modeLabel)}</span><span class="${pillCls}">${esc(risk.labelVi)}</span></div><button type="button" class="btn btn-sm" onclick="toggleDemoDasPreview()">${demoDasPreviewMode ? "Quay lại dữ liệu thật" : "Xem mẫu cảnh báo DAS"}</button></div><div style="font-size:12.5px;color:var(--ink-secondary);margin-bottom:6px;">Kiểm tra ví có token giả mạo hay cấp quyền rút tiền ngầm cho bên thứ 3 không.</div><div>${esc(risk.fallbackNote || risk.summaryVi)}</div>${rows.length ? `<ul class="risk-list">${rows.join("")}</ul>` : ""}</div>`;
 }
 
 function renderAuditSnapshot(snap) {
@@ -293,7 +293,7 @@ async function inspectWallet(forceRefresh = false) {
   }
   if (qMemo && document.getElementById("invoiceMemo")) document.getElementById("invoiceMemo").value = qMemo.slice(0, 64);
   if (window.SolCheckCore.isValidSolanaAddress(qWallet)) {
-    document.getElementById("pubkey").value = qWallet;
+    syncWalletInputs(qWallet, "query");
     document.querySelectorAll("#walletPresets .chip").forEach((b) => b.classList.remove("active"));
   }
   calcFees();

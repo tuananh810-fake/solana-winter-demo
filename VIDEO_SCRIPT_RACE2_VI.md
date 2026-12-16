@@ -1,7 +1,7 @@
 # Kịch bản Race Update #2 (~75 giây) & Bản nháp Superteam VN Instagrant — SolCheck VN v2.4
 
 - **Link quay trực tiếp:** `https://tuananh810-fake.github.io/solana-winter-demo/`
-- **Phiên bản đồng bộ:** `v2.4` (`20/20` unit test xanh trên CI, Desktop `1280×800` & Mobile `375×812` `0px` overflow)
+- **Phiên bản đồng bộ:** `v2.4` (`21/21` unit test xanh trên CI, Desktop `1280×800` & Mobile `375×812` `0px` overflow)
 - **Chuẩn bị trước khi bấm quay:** Mở link live ở zoom 100%, đợi 2 giây cho chấm xanh `Mainnet • ... ms`, số dư `561.40 USDC` và khung `Quét SPL rác & Ủy quyền (Delegate)` hiện chữ `Browser RPC Fallback · 3 ATA` rồi cuộn tới đầu Mục 3.
 
 ---
@@ -28,7 +28,7 @@
 ### 0:58 – 1:15 · Minh bạch hiện trạng & lời mời góp ý
 > *[Thao tác: Kéo nhẹ xem lại bảng giao dịch hoặc mở nhanh trang GitHub Actions có dấu tích xanh `SolCheck VN v2.4 CI`]*
 >
-> "Thẳng thắn luôn là phần Worker proxy mình đã viết xong và chạy xanh đủ 20 bài test bảo mật trên CI, nhưng chưa bật endpoint công khai để đợi gắn key Helius free riêng. Phần kế tiếp mình dự tính deploy Worker chạy thật và thêm bước ký lệnh Revoke trực tiếp bằng Phantom hay Solflare. Anh em dùng thử trên cả máy tính lẫn điện thoại rồi góp ý giúp mình nhé!"
+> "Thẳng thắn luôn là phần Worker proxy mình đã viết xong và chạy xanh đủ 21 bài test bảo mật trên CI, nhưng chưa bật endpoint công khai để đợi gắn key Helius free riêng. Phần kế tiếp mình dự tính deploy Worker chạy thật và thêm bước ký lệnh Revoke trực tiếp bằng Phantom hay Solflare. Anh em dùng thử trên cả máy tính lẫn điện thoại rồi góp ý giúp mình nhé!"
 
 ---
 
@@ -41,7 +41,7 @@ Bản tóm tắt ngắn gọn để dán vào phần *Project Summary & Mileston
 - **Mức đề xuất:** **2,500 USDC** (3 mốc nghiệm thu kỹ thuật trong 4 tuần)
 - **Đã chạy thật & kiểm chứng sẵn (v2.4):**
   - Ứng dụng tĩnh chạy 0 lỗi console/network (Desktop `1280×800` & Mobile `375×812` `0px` overflow): so sánh thực nhận VND (SWIFT / Payoneer-Wise / Solana USDC), vẽ QR SVG Solana Pay offline, đọc số dư Mainnet SOL/USDC/USDT/PYUSD bằng Ed25519 ATA PDA không cần key, phân tích múi giờ UTC+7 và mô phỏng Token-2022 Confidential.
-  - Đã có mã nguồn Cloudflare Worker proxy gọi Helius Free DAS (`worker/helius-das-proxy.js`, `177 LOC`) + bộ phân tích SPL rác/giả mạo & delegate (`js/risk-analyzer.js`) + `20/20` unit test xanh trên GitHub Actions CI. Chưa đo traction cộng đồng công khai (mục tiêu đặt ở Milestone 3).
+  - Đã có mã nguồn Cloudflare Worker proxy gọi Helius Free DAS (`worker/helius-das-proxy.js`, `177 LOC`) + bộ phân tích SPL rác/giả mạo & delegate (`js/risk-analyzer.js`) + `21/21` unit test xanh trên GitHub Actions CI. Chưa đo traction cộng đồng công khai (mục tiêu đặt ở Milestone 3).
 
 ### 3 Milestone kỹ thuật (Tổng 2,500 USDC)
 1. **Milestone 1 (Tuần 1–2 · 800 USDC) — Hạ tầng Helius DAS chạy thật & Thu hồi Delegate an toàn:**

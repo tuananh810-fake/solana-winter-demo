@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <script src="./vendor/qrcode.min.js?v=2.4.0"></script>
-  <link rel="stylesheet" href="./styles.css?v=2.4.0">
+  <script src="./vendor/qrcode.min.js?v=2.4.1"></script>
+  <link rel="stylesheet" href="./styles.css?v=2.4.1">
 </head>
 <body>
   <nav class="topbar">
@@ -30,7 +30,7 @@
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
     <header class="page-header">
-      <div class="page-kicker">Superteam Vietnam • Winter Challenge | Race Update #1</div>
+      <div class="page-kicker">Superteam Vietnam • Winter Challenge | Race Update #2</div>
       <h1>Nhận tiền quốc tế &amp; Kiểm tra Riêng tư trên Solana</h1>
       <p class="page-lead">
         So sánh số tiền thực nhận qua SWIFT, Payoneer và USDC Solana bằng VND, tạo hóa đơn QR Solana Pay offline, và tra cứu trực tiếp số dư SOL / USDC / USDT / PYUSD (Token-2022) qua PDA ATA ngay trên trình duyệt mà không cần API key.
@@ -118,6 +118,11 @@
         <div class="pay-grid">
           <div class="qr-box" id="solanaPayQr" aria-label="Mã QR thanh toán USDC chuẩn Solana Pay"></div>
           <div style="width:100%;">
+            <div class="field" style="margin-bottom:10px;">
+              <label for="payWallet">Ví nhận USDC (Solana — tự đồng bộ với Mục 3)</label>
+              <input id="payWallet" type="text" value="86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY" placeholder="Dán địa chỉ ví Solana nhận tiền của bạn..." style="font-family:'JetBrains Mono',monospace;font-size:12.5px;" oninput="onPayWalletChange()" />
+              <div id="payWalletHint" role="status" aria-live="polite" style="font-size:12px;color:var(--amber);margin-top:4px;"></div>
+            </div>
             <div class="pay-fields">
               <div class="field">
                 <label for="payAmountUsd">Số tiền (USDC)</label>
@@ -157,7 +162,7 @@
         </div>
 
         <div class="search-row">
-          <input id="pubkey" type="text" value="86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY" placeholder="Dán địa chỉ ví Solana Base58 bất kỳ (nhấn Enter để tra cứu)..." onkeydown="if(event.key==='Enter'){event.preventDefault();inspectWallet(true);}" oninput="renderSolanaPayQr()" />
+          <input id="pubkey" type="text" value="86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY" placeholder="Dán địa chỉ ví Solana Base58 bất kỳ (nhấn Enter để tra cứu)..." onkeydown="if(event.key==='Enter'){event.preventDefault();inspectWallet(true);}" oninput="syncWalletInputs(this.value, 'pubkey'); renderSolanaPayQr()" />
           <button type="button" class="btn btn-primary" onclick="inspectWallet(true)">Kiểm tra ví</button>
         </div>
 
@@ -278,10 +283,10 @@
     </footer>
   </main>
 
-  <script src="./js/solana-pda.js?v=2.4.0"></script>
-  <script src="./js/solcheck-core.js?v=2.4.0"></script>
-  <script src="./js/risk-analyzer.js?v=2.4.0"></script>
-  <script src="./js/remittance-pay.js?v=2.4.0"></script>
-  <script src="./js/wallet-inspector.js?v=2.4.0"></script>
+  <script src="./js/solana-pda.js?v=2.4.1"></script>
+  <script src="./js/solcheck-core.js?v=2.4.1"></script>
+  <script src="./js/risk-analyzer.js?v=2.4.1"></script>
+  <script src="./js/remittance-pay.js?v=2.4.1"></script>
+  <script src="./js/wallet-inspector.js?v=2.4.1"></script>
 </body>
 </html>
