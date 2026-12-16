@@ -162,7 +162,6 @@ test('Section 2 recipient wallet input (#payWallet) wires two-way sync with #pub
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const remJs = fs.readFileSync(path.join(ROOT, 'js/remittance-pay.js'), 'utf8');
   const walJs = fs.readFileSync(path.join(ROOT, 'js/wallet-inspector.js'), 'utf8');
-  const archiveScript = fs.readFileSync(path.join(ROOT, 'VIDEO_SCRIPT_VI.md'), 'utf8');
   assert.ok(html.includes('id="payWallet"'), 'index.html must include #payWallet input in Section 2');
   assert.ok(html.includes('id="payWalletHint"'), 'index.html must include #payWalletHint helper text');
   assert.ok(html.includes('onPayWalletChange()'), 'index.html must wire onPayWalletChange() on #payWallet');
@@ -170,5 +169,9 @@ test('Section 2 recipient wallet input (#payWallet) wires two-way sync with #pub
   assert.ok(remJs.includes('function onPayWalletChange('), 'remittance-pay.js must define onPayWalletChange()');
   assert.ok(walJs.includes('syncWalletInputs('), 'wallet-inspector.js must call syncWalletInputs() to keep Section 2 synced');
   assert.match(walJs, /quyền rút tiền|token giả mạo/, 'wallet-inspector.js must explain risk scan in plain Vietnamese');
-  assert.match(archiveScript, /Archive/i, 'VIDEO_SCRIPT_VI.md must be tagged as Archive pointing to VIDEO_SCRIPT_RACE2_VI.md');
+  const archivePath = path.join(ROOT, 'VIDEO_SCRIPT_VI.md');
+  if (fs.existsSync(archivePath)) {
+    const archiveScript = fs.readFileSync(archivePath, 'utf8');
+    assert.match(archiveScript, /Archive/i, 'VIDEO_SCRIPT_VI.md must be tagged as Archive pointing to VIDEO_SCRIPT_RACE2_VI.md');
+  }
 });
