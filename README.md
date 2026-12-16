@@ -4,23 +4,27 @@ Built for **Superteam Vietnam — Build Station: Winter Challenge (`#WinterChall
 
 - **Live Zero-Backend Web App (GitHub Pages):** https://tuananh810-fake.github.io/solana-winter-demo/
 - **Demo Video (Race Update #1, 2m19s Vietnamese Walkthrough):** https://github.com/tuananh810-fake/solana-winter-demo/releases/download/v2.3.0/solcheck_vn_final.mp4
+- **Race Update #2 Script & Instagrant Pitch (v2.4):** [`VIDEO_SCRIPT_RACE2_VI.md`](./VIDEO_SCRIPT_RACE2_VI.md)
 - **Automated Unit, Ed25519 PDA, Risk, Worker Security & Parity Tests (`20/20 PASS` + GitHub Actions CI):** `node --test test/solcheck.test.js test/helius-proxy.test.js`
 - **Project Memory Bank:** [`AGENTS.md`](./AGENTS.md)
 
 ## Dual-Layer Architecture (v2.4 — Helius Free DAS Worker Proxy + 100% Browser RPC Fallback)
 Public browser-accessible Solana RPCs block indexed scans (`getTokenAccountsByOwner` → HTTP `403`). **SolCheck VN v2.4** combines two zero-cost layers so it works **100% out of the box on static GitHub Pages** while unlocking **full SPL spam & delegate risk scanning** through an optional free-tier Cloudflare Worker proxy that never leaks an API key to the browser:
 
-```text
-Browser UI (GitHub Pages Static · Zero Secrets)
-  ├── Always-On Layer (100% Browser RPC Fallback, 0 API Key):
-  │     Wallet + Mint ──► Ed25519 Off-Curve ATA PDA (js/solana-pda.js)
-  │                   ──► Batched getMultipleAccounts (USDC / USDT / PYUSD)
-  │                   ──► Stablecoin Balances + Delegate Risk + UTC+7 Privacy Audit
-  └── Optional Production Layer (Cloudflare Worker Free Tier · <= 200 LOC):
-        POST /api/v1/wallet-risk ──► worker/helius-das-proxy.js (CORS allowlist + Rate Limit)
-                                 ──► Helius Free DAS (getAssetsByOwner + getTokenAccounts)
-                                 ──► js/risk-analyzer.js (SPL Spam, Spoofing & Delegate Risk)
-                                 ──► Auto-falls back 100% to Browser RPC if proxy is unset/offline
+```mermaid
+flowchart TD
+    UI["SolCheck VN v2.4 Browser UI (GitHub Pages Static · Zero Secrets)"]
+    UI --> L1_PDA["js/solana-pda.js (Ed25519 Off-Curve ATA PDA · 0 API Key)"]
+    L1_PDA --> L1_RPC["Public Solana Mainnet RPC (getBalance · getSignatures · getMultipleAccounts)"]
+    L1_RPC --> CORE["js/solcheck-core.js (SOL/USDC/USDT/PYUSD · UTC+7 Privacy · Confidential Toggle)"]
+    CORE --> RISK["js/risk-analyzer.js (SPL Spam, Spoofing & Delegate Risk Engine)"]
+
+    UI -. "Optional ?proxy= or Worker URL" .-> CF["worker/helius-das-proxy.js (Cloudflare Worker Free Tier · 177 LOC)"]
+    CF --> SEC["Hardened Boundary (CORS Allowlist · Base58 · 1 KB Cap · Rate Limit · 60s Cache)"]
+    SEC --> HELIUS["Helius Free DAS API (getAssetsByOwner + getTokenAccounts · Server Secret Only)"]
+    HELIUS --> RISK
+    CF -. "Unset or Offline: 0 /api/* Errors" .-> FALLBACK["100% Browser RPC Fallback (3 Stablecoin ATAs + Offline DAS Preview)"]
+    FALLBACK --> RISK
 ```
 
 ## Key Features (v2.4 — Modular, Hardened & CI-Verified)
@@ -38,11 +42,12 @@ Browser UI (GitHub Pages Static · Zero Secrets)
 ## What Actually Runs & Known Limits
 | Component | Status | Notes |
 |---|---|---|
-| VND Remittance Math + Offline Solana Pay SVG QR + EN/VI Invoice Copy | **100% Live & Tested** | Pure client-side; zero backend cost; covered by `test/solcheck.test.js`. |
-| Live Mainnet SOL, USDC, USDT & PYUSD (Token-2022) Balances + Delegate Check | **100% Live (Zero API Key)** | Browser RPC fallback via Ed25519 PDA (`js/solana-pda.js`) + `getMultipleAccounts`. |
-| UTC+7 Activity Fingerprint + 0–100 Privacy Score + Confidential View Toggle | **100% Live on Real TXs** | Analyzes real `getSignaturesForAddress(limit=20)` timestamps; Confidential toggle visualizes ElGamal masking. |
-| Cloudflare Worker Helius Free DAS Proxy (`worker/helius-das-proxy.js`) | **Code Ready & Unit-Tested (`<= 200 LOC`)** | Ready for free-tier `wrangler deploy` with `HELIUS_API_KEY` secret; live GitHub Pages runs 100% Browser RPC fallback by default unless `?proxy=<worker-url>` or Proxy URL input is set. |
-| On-Chain SPL `Revoke` Transaction Signing & Community Traction (50–100 checks) | **Planned (Instagrant M1–M3)** | Current build is read-only audit; wallet signing for one-click delegate revoke is scoped to Instagrant Milestone 1. |
+| VND Remittance Math + Offline Solana Pay SVG QR + EN/VI Invoice Copy | **100% Live & Tested** | Pure client-side (`js/solcheck-core.js`, `js/remittance-pay.js`); zero backend cost; verified by `test/solcheck.test.js`. |
+| Live Mainnet SOL, USDC, USDT & PYUSD (Token-2022) Balances + Delegate Check | **100% Live (Zero API Key)** | Browser RPC fallback via Ed25519 ATA PDA (`js/solana-pda.js`) + `getMultipleAccounts` (`30s` TTL cache). |
+| UTC+7 Activity Fingerprint + 0–100 Privacy Score + Confidential View Toggle | **100% Live on Real TXs** | Analyzes real `getSignaturesForAddress(limit=20)` timestamps; Confidential toggle visualizes ElGamal masking on live balances & TXs. |
+| SPL Spam / Spoofing & Delegate Risk Analyzer (`js/risk-analyzer.js`) | **100% Live & Tested** | Runs Browser RPC fallback on 3 stablecoin ATAs by default on GitHub Pages + 1-click offline `"Xem mẫu cảnh báo DAS"` preview; scans all SPL mints when connected to a deployed Worker URL. |
+| Cloudflare Worker Helius Free DAS Proxy (`worker/helius-das-proxy.js`, `177 LOC`) | **Code Ready & Unit-Tested (Not Yet Deployed Publicly)** | Verified in `test/helius-proxy.test.js` (CORS allowlist, Base58 check, 1 KB cap, rate limit, secret redaction); requires `wrangler secret put HELIUS_API_KEY` + `wrangler deploy` on a free Cloudflare account. Live GitHub Pages sends `0` unconfigured `/api/*` requests. |
+| On-Chain SPL `Revoke` Signing & Community Traction (50–100 verified checks) | **Planned (Instagrant M1–M3)** | Current build is read-only audit with zero fabricated usage claims; Phantom/Solflare `Revoke` signing and community onboarding are scoped to Superteam VN Instagrant milestones. |
 
 ## Run, Test & Deploy Worker Locally
 ```bash
