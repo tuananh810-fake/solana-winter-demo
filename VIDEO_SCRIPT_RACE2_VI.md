@@ -1,34 +1,61 @@
-# Kịch bản Race Update #2 (~75 giây) & Bản nháp Superteam VN Instagrant — SolCheck VN v2.4
+# Kịch bản Race Update #2 (khoảng 100 giây, tối đa 2 phút) & Bản nháp Superteam VN Instagrant — SolCheck VN v2.4
 
-- **Link quay trực tiếp:** `https://tuananh810-fake.github.io/solana-winter-demo/`
-- **Phiên bản đồng bộ:** `v2.4` (`21/21` unit test xanh trên CI, Desktop `1280×800` & Mobile `375×812` `0px` overflow)
-- **Chuẩn bị trước khi bấm quay:** Mở link live ở zoom 100%, đợi 2 giây cho chấm xanh `Mainnet • ... ms`, số dư `561.40 USDC` và khung `Quét SPL rác & Ủy quyền (Delegate)` hiện chữ `Browser RPC Fallback · 3 ATA` rồi cuộn tới đầu Mục 3.
+- **Link quay:** `https://tuananh810-fake.github.io/solana-winter-demo/` (quay SAU khi đã push bản mới)
+- **Luật cần nhớ:** tối đa 2 phút, có phụ đề, đăng công khai, tag `@SuperteamVN` `@solana`, `#WinterChallenge` `#RaceUpdates`.
+- **Chấm theo:** bằng chứng tiến bộ 30%, bài học hữu ích 30%, chia sẻ thật 20%, trình bày 10%, tham gia sự kiện 10%.
+- **Chuẩn bị:** mở sẵn tab trang live và tab GitHub Actions. Quay nháp một lần, bấm giờ, quá 1:55 thì bỏ câu trong ngoặc vuông.
 
 ---
 
-## Phần 1: Lời thoại quay màn hình Race Update #2 (~75 giây)
+## Phần 1: Lời thoại
 
-### 0:00 – 0:15 · Vấn đề còn kẹt từ bản trước
-> *[Thao tác: Đứng ngay ở Mục 3 trên trang live, chỉ vào nhãn `v2.4` trên thanh topbar và khung `Quét SPL rác & Ủy quyền (Delegate)` đang hiện `Browser RPC Fallback · 3 ATA`]*
+### 0:00 – 0:12 · Mở bằng cái sai
+> *[Màn hình: đầu trang, bảng so sánh 3 cột]*
 >
-> "Chào anh em Superteam Vietnam! Đây là Race Update số 2 của SolCheck VN bản v2.4. Ở bản trước mình mới tự tính ATA để đọc được 3 đồng stablecoin chính thôi, còn đống token rác hay quyền ủy quyền delegate ẩn trong ví thì chịu, không quét nổi trên trình duyệt."
+> "Update lần này của SolCheck VN không khoe tính năng mới. Mình kể ba chỗ mình làm sai ở bản trước, và cách sửa."
 
-### 0:15 – 0:38 · Hai chỗ vướng thực tế & cách xử lý bằng Cloudflare Worker (177 dòng)
-> *[Thao tác: Mở nhẹ dòng `Tùy chọn nâng cao: Cloudflare Worker Proxy (Helius Free DAS) & RPC riêng`, chỉ vào ô nhập Proxy URL rồi chuyển nhanh sang tab GitHub mở file `worker/helius-das-proxy.js` trong 3–4 giây]*
+### 0:12 – 0:42 · Sai 1: so sánh phí có lợi cho Solana
+> *[Đổi ô "Chi phí đổi USDC ra VND" từ 0 lên 1, rồi nhập số tiền 10000 cho dòng kết quả đổi thành "nhận ít hơn SWIFT"]*
 >
-> "Lúc lắp Helius Free DAS vào mình vướng đúng hai chuyện. Thứ nhất, nhét API key vào thẳng frontend thì ai bấm F12 cũng lấy mất key ngay. Thứ hai, nếu để GitHub Pages tự gọi đại đường dẫn `/api` thì mở trang lên sẽ dính lỗi 404 đỏ lòm.
->
-> Nên mình tách ra một file Cloudflare Worker proxy dài đúng 177 dòng chạy gói free. Key Helius nằm hoàn toàn phía server, có khóa CORS theo đúng domain, chặn địa chỉ ví sai và giới hạn lượt gọi theo IP. Còn khi chạy tĩnh trên GitHub Pages chưa gắn Worker thì trang tự về fallback 100% bằng Browser RPC, không bắn một request lỗi nào."
+> "Bản cũ ghi nhận USDC gần như không mất phí. Nhưng mình chỉ tính phí mạng, quên mất đoạn bán USDC lấy tiền Việt. Giờ có thêm ô này để anh em tự nhập. Với 300 đô, USDC vẫn lợi hơn. Còn với 10 nghìn đô, chỉ cần mất 1% lúc đổi là đã thua chuyển khoản SWIFT phí cố định 30 đô rồi."
 
-### 0:38 – 0:58 · Demo trực tiếp cảnh báo SPL rác & Delegate Drainer
-> *[Thao tác: Quay lại trang live → bấm nút `Xem mẫu cảnh báo DAS` → dừng 2 giây chỉ lần lượt dòng `CRITICAL` ủy quyền `USDC` (`Hạn mức: 561.4`) và 2 dòng `HIGH` token giả mạo `USDC` / `JUP-DROP` → bấm `Quay lại dữ liệu thật`]*
+### 0:42 – 1:05 · Sai 2: mã QR có thể trỏ nhầm ví
+> *[Xóa vài ký tự ở ô ví nhận: mã QR biến mất. Bấm "Copy Hóa đơn (VI)": hiện cảnh báo]*
 >
-> "Để anh em xem trước luồng cảnh báo mà chưa cần tự dựng Worker, mình làm sẵn nút Xem mẫu cảnh báo DAS ngay đây. Bấm vào là thấy bộ lọc chỉ thẳng mặt ba kiểu bẫy hay gặp nhất: quyền delegate đang mở trọn 561.4 USDC mức nguy hiểm, token giả ký hiệu USDC nhét link lừa đảo `sol-drop.xyz` kèm trạng thái frozen, với token rác kiểu voucher airdrop. Bấm phát nữa là quay lại dữ liệu thật ngay trên Mainnet."
+> "Cái này đáng sợ hơn. Lúc trước nếu địa chỉ ví sai, trang tự thay bằng ví của mình mà không báo gì. Khách quét là tiền về nhầm người. Giờ ví sai thì không có mã QR, và ví xem thử thì không cho copy hóa đơn."
 
-### 0:58 – 1:15 · Minh bạch hiện trạng & lời mời góp ý
-> *[Thao tác: Kéo nhẹ xem lại bảng giao dịch hoặc mở nhanh trang GitHub Actions có dấu tích xanh `SolCheck VN v2.4 CI`]*
+### 1:05 – 1:20 · Sai 3: kết luận từ quá ít dữ liệu
+> *[Chỉ vào thẻ "Dấu vết múi giờ"]*
 >
-> "Thẳng thắn luôn là phần Worker proxy mình đã viết xong và chạy xanh đủ 21 bài test bảo mật trên CI, nhưng chưa bật endpoint công khai để đợi gắn key Helius free riêng. Phần kế tiếp mình dự tính deploy Worker chạy thật và thêm bước ký lệnh Revoke trực tiếp bằng Phantom hay Solflare. Anh em dùng thử trên cả máy tính lẫn điện thoại rồi góp ý giúp mình nhé!"
+> "Trang từng ghi một ví hoạt động 100% buổi sáng, trong khi chỉ đọc được đúng một giao dịch. Giờ dưới 5 giao dịch thì trang nói thẳng là chưa đủ để kết luận."
+
+### 1:20 – 1:40 · Bài học và lời mời
+> *[Màn hình: GitHub Actions xanh]*
+>
+> "Bài học của mình: test xanh hết không có nghĩa là sản phẩm đúng, vì test chỉ kiểm tra điều mình nghĩ tới. Hãy thử nhập dữ liệu sai, và tự hỏi con số trên màn hình có đang bênh sản phẩm của mình không. [Phần quét toàn bộ token rác thì mình viết xong code nhưng chưa bật công khai.] Anh em dùng thử rồi chỉ giúp mình chỗ sai thứ tư nhé!"
+
+---
+
+## Caption đăng X
+
+```text
+Race Update #2 cho #WinterChallenge của @SuperteamVN & @solana
+
+Lần này mình kể 3 chỗ SolCheck VN làm sai và cách sửa:
+
+1. So sánh phí quên tính lúc bán USDC ra VND. Chuyển 10.000 đô mà mất 1% khi đổi là thua SWIFT phí 30 đô.
+2. Ví nhập sai thì mã QR âm thầm trỏ về ví của mình. Giờ ví sai là không có QR.
+3. Kết luận "100% buổi sáng" từ đúng 1 giao dịch.
+
+Bài học: test xanh chỉ kiểm tra điều mình đã nghĩ tới. Thử nhập sai mới lòi ra lỗi.
+
+Live: https://tuananh810-fake.github.io/solana-winter-demo/
+#RaceUpdates
+```
+
+## Điền vào mục "Anything Else" trên Earn
+- Link và ngày của video #1, video #2.
+- Tên workshop hoặc mentoring của Winter Challenge đã dự, kèm ngày: **[bạn tự điền, chỉ ghi buổi đã dự thật]**.
 
 ---
 
@@ -41,7 +68,7 @@ Bản tóm tắt ngắn gọn để dán vào phần *Project Summary & Mileston
 - **Mức đề xuất:** **2,500 USDC** (3 mốc nghiệm thu kỹ thuật trong 4 tuần)
 - **Đã chạy thật & kiểm chứng sẵn (v2.4):**
   - Ứng dụng tĩnh chạy 0 lỗi console/network (Desktop `1280×800` & Mobile `375×812` `0px` overflow): so sánh thực nhận VND (SWIFT / Payoneer-Wise / Solana USDC), vẽ QR SVG Solana Pay offline, đọc số dư Mainnet SOL/USDC/USDT/PYUSD bằng Ed25519 ATA PDA không cần key, phân tích múi giờ UTC+7 và mô phỏng Token-2022 Confidential.
-  - Đã có mã nguồn Cloudflare Worker proxy gọi Helius Free DAS (`worker/helius-das-proxy.js`, `177 LOC`) + bộ phân tích SPL rác/giả mạo & delegate (`js/risk-analyzer.js`) + `21/21` unit test xanh trên GitHub Actions CI. Chưa đo traction cộng đồng công khai (mục tiêu đặt ở Milestone 3).
+  - Đã có mã nguồn Cloudflare Worker proxy gọi Helius Free DAS (`worker/helius-das-proxy.js`, `177 LOC`) + bộ phân tích SPL rác/giả mạo & delegate (`js/risk-analyzer.js`) + `24/24` unit test xanh trên GitHub Actions CI. Chưa đo traction cộng đồng công khai (mục tiêu đặt ở Milestone 3).
 
 ### 3 Milestone kỹ thuật (Tổng 2,500 USDC)
 1. **Milestone 1 (Tuần 1–2 · 800 USDC) — Hạ tầng Helius DAS chạy thật & Thu hồi Delegate an toàn:**

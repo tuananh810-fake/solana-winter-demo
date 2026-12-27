@@ -296,6 +296,7 @@ async function inspectWallet(forceRefresh = false) {
     syncWalletInputs(qWallet, "query");
     document.querySelectorAll("#walletPresets .chip").forEach((b) => b.classList.remove("active"));
   }
+  syncWalletInputs(document.getElementById("pubkey").value, "init");
   calcFees();
   inspectWallet();
 })();

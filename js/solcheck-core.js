@@ -34,19 +34,23 @@
     swiftFeeUsd = 30,
     wisePct = 0.025,
     solanaFeeUsd = 0.0005,
+    offrampPct = 0, // % mất khi bán USDC lấy VND (chênh giá P2P + phí sàn), người dùng tự nhập
     cyclesPerYear = 12
   } = {}) {
     const gross = Math.max(0, Number(amountUsd) || 0);
     const rate = Math.max(1, Number(fxVnd) || 26500);
     const swiftFee = gross > 0 ? Math.min(gross, swiftFeeUsd) : 0;
     const wiseFee = gross > 0 ? gross * wisePct : 0;
+    const offrampShare = Math.min(1, Math.max(0, Number(offrampPct) || 0) / 100);
     const solFee = gross > 0 ? Math.min(gross, solanaFeeUsd) : 0;
+    const offrampFee = (gross - solFee) * offrampShare;
 
     const swiftNetUsd = Math.max(0, gross - swiftFee);
     const wiseNetUsd = Math.max(0, gross - wiseFee);
-    const solNetUsd = Math.max(0, gross - solFee);
-    const savedVsSwiftUsd = Math.max(0, solNetUsd - swiftNetUsd);
-    const savedVsWiseUsd = Math.max(0, solNetUsd - wiseNetUsd);
+    const solNetUsd = Math.max(0, gross - solFee - offrampFee);
+    // Có thể âm: khi đó USDC đắt hơn SWIFT và giao diện phải nói thẳng.
+    const savedVsSwiftUsd = solNetUsd - swiftNetUsd;
+    const savedVsWiseUsd = solNetUsd - wiseNetUsd;
     const pctSavedVsSwift = gross > 0 ? Number(((savedVsSwiftUsd / gross) * 100).toFixed(1)) : 0;
 
     return {
@@ -55,6 +59,7 @@
       swiftFeeUsd: swiftFee,
       wiseFeeUsd: wiseFee,
       solanaFeeUsd: solFee,
+      offrampFeeUsd: offrampFee,
       swiftNetVnd: Math.round(swiftNetUsd * rate),
       wiseNetVnd: Math.round(wiseNetUsd * rate),
       solanaNetVnd: Math.round(solNetUsd * rate),
@@ -130,6 +135,8 @@
     };
   }
 
+  const MIN_TZ_SAMPLE = 5;
+
   function analyzeActivityTimezone(blockTimes, utcOffsetHours = 7) {
     const valid = (blockTimes || []).map(Number).filter((t) => Number.isFinite(t) && t > 0);
     if (!valid.length) {
@@ -155,7 +162,10 @@
       peakWindow: peak.label,
       peakSharePct: pct,
       uniqueHours: hourSet.size,
-      summary: `${peak.label} (${pct}% trong ${valid.length} giao dịch gần nhất, UTC+${utcOffsetHours})`
+      reliable: valid.length >= MIN_TZ_SAMPLE,
+      summary: valid.length >= MIN_TZ_SAMPLE
+        ? `${peak.label} (${pct}% trong ${valid.length} giao dịch gần nhất, UTC+${utcOffsetHours})`
+        : `Mới đọc được ${valid.length} giao dịch, chưa đủ để kết luận khung giờ (cần ít nhất ${MIN_TZ_SAMPLE}).`
     };
   }
 
@@ -185,7 +195,7 @@
       factors.push('payroll_amount_identifiable');
       score += 20;
     }
-    if (tzAnalysis && tzAnalysis.count >= 3) {
+    if (tzAnalysis && tzAnalysis.count >= MIN_TZ_SAMPLE) {
       factors.push('timezone_fingerprint_exposed');
       score += 15;
     }
