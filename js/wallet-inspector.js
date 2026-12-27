@@ -28,7 +28,7 @@ function loadPresetWallet(key, btn) {
 
 async function copyAddress() {
   const val = document.getElementById("pubkey").value.trim();
-  if (val) await copyTextSafe(val, "Đã copy địa chỉ ví Solana vào bộ nhớ tạm.");
+  if (val) await copyTextSafe(val, "Đã copy địa chỉ ví.");
 }
 
 async function connectPhantom() {
@@ -37,14 +37,14 @@ async function connectPhantom() {
       const resp = await window.solana.connect();
       syncWalletInputs(resp.publicKey.toString(), "phantom");
       document.querySelectorAll("#walletPresets .chip").forEach((b) => b.classList.remove("active"));
-      showToast("Đã kết nối ví Phantom thành công!", "ok");
+      showToast("Đã lấy địa chỉ từ Phantom.", "ok");
       inspectWallet();
     } catch {
       setStatus("error", "Đã hủy kết nối Phantom");
       showToast("Bạn đã hủy yêu cầu kết nối ví Phantom.", "err");
     }
   } else {
-    showToast("Trình duyệt chưa cài tiện ích Phantom — bạn vẫn có thể dán địa chỉ ví Solana bất kỳ ở ô trên để kiểm tra.", "err");
+    showToast("Trình duyệt này chưa có Phantom. Bạn dán địa chỉ ví vào ô cũng được.", "err");
   }
 }
 
@@ -93,7 +93,7 @@ async function fetchWorkerRiskOrFallback(pubkey, stable) {
   const riskMod = window.SolCheckRisk;
   const proxyUrl = getConfiguredProxyUrl();
   if (proxyUrl === null) {
-    showToast("Proxy URL phải dùng HTTPS (hoặc localhost khi dev) — đang dùng Browser RPC fallback.", "err");
+    showToast("Địa chỉ Worker phải bắt đầu bằng https. Trang tạm kiểm tra 3 stablecoin.", "err");
     return riskMod.analyzeBrowserFallback(stable);
   }
   if (!proxyUrl) return riskMod.analyzeBrowserFallback(stable);
@@ -111,7 +111,7 @@ async function fetchWorkerRiskOrFallback(pubkey, stable) {
     return riskMod.analyzeHeliusDasPayload(await res.json());
   } catch {
     clearTimeout(timer);
-    return { ...riskMod.analyzeBrowserFallback(stable), fallbackNote: "Worker proxy không phản hồi — đã tự fallback 100% về Browser RPC." };
+    return { ...riskMod.analyzeBrowserFallback(stable), fallbackNote: "Worker không phản hồi, nên trang chỉ kiểm tra được 3 stablecoin." };
   }
 }
 
@@ -137,85 +137,61 @@ function toggleDemoDasPreview() {
   if (lastAuditSnapshot) renderAuditSnapshot(lastAuditSnapshot);
 }
 
+const SEVERITY_VI = { CRITICAL: "Nguy hiểm", HIGH: "Rủi ro cao", MEDIUM: "Nên xem lại" };
+
+/** Câu trả lời chính: ai có quyền rút tiền, và ví có token giả mạo không. */
 function renderRiskScanBox(liveRisk) {
   const box = document.getElementById("riskScanBox");
   if (!box || !window.SolCheckRisk) return;
   const risk = demoDasPreviewMode ? window.SolCheckRisk.analyzeHeliusDasPayload(window.SolCheckRisk.DEMO_DAS_SAMPLE) : liveRisk;
-  const modeLabel = risk.mode === "helius-das-proxy"
-    ? `Helius DAS Proxy · ${risk.totalScannedTokens} SPL`
-    : risk.mode === "demo-fixture" ? `Mô phỏng Helius DAS · ${risk.totalScannedTokens} SPL` : "Browser RPC Fallback · 3 ATA";
-  const pillCls = risk.riskLevel === "HIGH" ? "pill-err" : risk.riskLevel === "MEDIUM" ? "pill-warn" : "pill-ok";
+  const delegates = risk.riskyDelegates.length;
+  const spam = risk.spamTokens.length;
+  const onlyStables = risk.mode === "browser-rpc-fallback";
+  const headline = delegates
+    ? `Có ${delegates} địa chỉ khác được quyền rút tiền từ ví này`
+    : onlyStables ? "Không ai khác có quyền rút USDC, USDT hay PYUSD của ví này" : "Không ai khác có quyền rút token của ví này";
+  const scope = risk.mode === "demo-fixture"
+    ? "Đây là ví giả, để bạn thấy cảnh báo trông thế nào."
+    : onlyStables ? "Trang mới kiểm tra 3 đồng này. Các token khác trong ví chưa được quét." : `Đã quét ${risk.totalScannedTokens} token trong ví.`;
+  const pill = (level) => `<span class="${level === "MEDIUM" ? "pill-warn" : "pill-err"}">${esc(SEVERITY_VI[level] || level)}</span>`;
   const rows = [
     ...risk.riskyDelegates.map((d) =>
-      `<li class="risk-row"><div class="risk-row-main"><strong>Ủy quyền ${esc(d.symbol)}</strong> — ${esc(d.reasonVi)}<div class="risk-meta">Delegate: ${esc(d.delegate.slice(0, 8))}…${esc(d.delegate.slice(-6))}${d.delegatedAmount !== null ? ` · Hạn mức: ${esc(d.delegatedAmount)}` : ""}</div></div><span class="${d.severity === "CRITICAL" || d.severity === "HIGH" ? "pill-err" : "pill-warn"}">${esc(d.severity)}</span></li>`
+      `<li class="risk-row"><div class="risk-row-main"><strong>${esc(d.symbol)}:</strong> ${esc(d.reasonVi)}<div class="risk-meta">Địa chỉ được rút: <span class="mono">${esc(d.delegate.slice(0, 8))}…${esc(d.delegate.slice(-6))}</span>${d.delegatedAmount !== null ? `, tối đa ${esc(d.delegatedAmount)}` : ""}</div></div>${pill(d.severity)}</li>`
     ),
     ...risk.spamTokens.slice(0, 5).map((t) =>
-      `<li class="risk-row"><div class="risk-row-main"><strong>SPL Rác/Giả: ${esc(t.symbol)}</strong> (${esc(t.name)}) — ${esc(t.signals.map((s) => s.labelVi).join("; "))}<div class="risk-meta">Mint: ${esc(t.mint.slice(0, 8))}…${esc(t.mint.slice(-6))}</div></div><span class="${t.riskLevel === "HIGH" ? "pill-err" : "pill-warn"}">${esc(t.riskLevel)}</span></li>`
+      `<li class="risk-row"><div class="risk-row-main"><strong>Token lạ ${esc(t.symbol)}</strong> (${esc(t.name)}): ${esc(t.signals.map((x) => x.labelVi).join("; "))}<div class="risk-meta">Mint: <span class="mono">${esc(t.mint.slice(0, 8))}…${esc(t.mint.slice(-6))}</span></div></div>${pill(t.riskLevel)}</li>`
     )
   ];
-  box.innerHTML = `<div class="risk-panel"><div class="risk-head"><div class="risk-title"><span>Quét SPL rác &amp; Ủy quyền (Delegate)</span><span class="badge-source">${esc(modeLabel)}</span><span class="${pillCls}">${esc(risk.labelVi)}</span></div><button type="button" class="btn btn-sm" onclick="toggleDemoDasPreview()">${demoDasPreviewMode ? "Quay lại dữ liệu thật" : "Xem mẫu cảnh báo DAS"}</button></div><div style="font-size:12.5px;color:var(--ink-secondary);margin-bottom:6px;">Kiểm tra ví có token giả mạo hay cấp quyền rút tiền ngầm cho bên thứ 3 không.</div><div>${esc(risk.fallbackNote || risk.summaryVi)}</div>${rows.length ? `<ul class="risk-list">${rows.join("")}</ul>` : ""}</div>`;
+  const note = risk.fallbackNote ? `<p>${esc(risk.fallbackNote)}</p>` : "";
+  const spamNote = spam ? `<p>Có ${spam} token giả mạo hoặc token rác. Đừng bấm vào link trong tên token.</p>` : "";
+  box.innerHTML = `<div class="answer${delegates || spam ? " bad" : ""}"><strong>${esc(headline)}</strong><p>${esc(scope)}</p>${note}${spamNote}${rows.length ? `<ul class="risk-list">${rows.join("")}</ul>` : ""}<button type="button" class="btn" onclick="toggleDemoDasPreview()">${demoDasPreviewMode ? "Quay lại ví thật" : "Xem thử một ví có vấn đề"}</button></div>`;
 }
 
 function renderAuditSnapshot(snap) {
   const core = window.SolCheckCore;
-  const { pubkey, sol, slot, stable, sigs, tz, exposure, risk } = snap;
+  const { pubkey, sol, stable, sigs, tz, exposure, risk } = snap;
   const isConf = confidentialPreviewMode;
-  const solFmt = (sol >= 1 ? sol.toFixed(3) : sol.toFixed(5)) + " SOL";
-  const stableFmt = stable.totalStableUsd.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " USDC";
-  const solEl = document.getElementById("solBalance");
-  const usdcEl = document.getElementById("usdcBalance");
-  const m2Label = document.getElementById("metric2Label");
-  const lastTxEl = document.getElementById("lastTxAge");
-  const privEl = document.getElementById("privacyLevel");
-  const solscanLink = document.getElementById("solscanWalletLink");
+  const money = (v) => v.toLocaleString("vi-VN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const cipher = (seed) => `<span class="cipher-pill">${esc(core.maskElGamalCiphertext(seed))}</span>`;
+  const held = [["USDC", stable.usdc], ["USDT", stable.usdt], ["PYUSD", stable.pyusd]].filter(([, v]) => v > 0);
+  const solText = `${sol.toLocaleString("vi-VN", { maximumFractionDigits: sol >= 1 ? 3 : 5 })} SOL`;
+  const stableText = held.length ? held.map(([k, v]) => `${money(v)} ${k}`).join(" + ") : "0 USDC";
 
-  if (solscanLink) {
-    solscanLink.href = `https://solscan.io/account/${encodeURIComponent(pubkey)}`;
-    solscanLink.style.display = "inline-flex";
-  }
-  if (isConf) {
-    solEl.innerHTML = `<span class="cipher-pill">${esc(core.maskElGamalCiphertext(pubkey + ":sol"))}</span>`;
-    m2Label.textContent = "Số dư Token-2022 (Mã hóa)";
-    usdcEl.innerHTML = `<span class="cipher-pill">${esc(core.maskElGamalCiphertext(pubkey + ":usdc"))}</span>`;
-    lastTxEl.textContent = sigs.length ? formatRelativeTime(sigs[0].blockTime) : "Chưa có";
-    privEl.textContent = "Đã mã hóa ElGamal + ZK";
-    privEl.style.color = "var(--green)";
-  } else {
-    solEl.textContent = solFmt;
-    const fmt = (v) => v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const parts = [];
-    if (stable.usdc > 0) parts.push(`${fmt(stable.usdc)} USDC`);
-    if (stable.usdt > 0) parts.push(`${fmt(stable.usdt)} USDT`);
-    if (stable.pyusd > 0) parts.push(`${fmt(stable.pyusd)} PYUSD`);
-    m2Label.textContent = parts.length > 1 ? "Stablecoin (ATA PDA Live)" : "Số dư USDC (ATA PDA Live)";
-    usdcEl.textContent = parts.length ? parts.join(" + ") : "0.00 USDC";
-    lastTxEl.textContent = sigs.length ? formatRelativeTime(sigs[0].blockTime) : "Chưa có";
-    privEl.textContent = exposure.labelVi;
-    privEl.style.color = exposure.level === "HIGH" ? "var(--red)" : exposure.level === "MEDIUM" ? "var(--amber)" : "var(--green)";
-  }
+  document.getElementById("solscanWalletLink").href = `https://solscan.io/account/${encodeURIComponent(pubkey)}`;
+  document.getElementById("metric2Label").textContent = held.length > 1 ? "Số dư stablecoin" : "Số dư USDC";
+  document.getElementById("solBalance").innerHTML = isConf ? cipher(pubkey + ":sol") : esc(solText);
+  document.getElementById("usdcBalance").innerHTML = isConf ? cipher(pubkey + ":usdc") : esc(stableText);
+  document.getElementById("lastTxAge").textContent = sigs.length ? formatRelativeTime(sigs[0].blockTime) : "Chưa có";
+  document.getElementById("privacyLevel").textContent = isConf ? "Số tiền đã ẩn (mô phỏng)" : exposure.labelVi;
 
-  const txBox = document.getElementById("txContainer");
-  if (!sigs.length) {
-    txBox.innerHTML = `<div class="empty-state">Ví này chưa có giao dịch nào trên Solana Mainnet (Slot #${Number(slot || 0).toLocaleString("en-US")}). Bấm <strong>"Ví mẫu có SOL &amp; USDC thật"</strong> để xem dữ liệu on-chain trực tiếp.</div>`;
-  } else {
-    txBox.innerHTML = `<div class="table-wrap"><table class="tx-table"><thead><tr><th>Mã giao dịch (Solscan)</th><th>Thời gian</th><th>Hiển thị số tiền</th><th>Trạng thái</th></tr></thead><tbody>${sigs.slice(0, 5).map((s) => {
+  document.getElementById("txContainer").innerHTML = !sigs.length
+    ? '<p class="empty-state">Ví này chưa có giao dịch nào.</p>'
+    : `<div class="table-wrap"><table><thead><tr><th>Giao dịch</th><th>Thời gian</th><th>Kết quả</th></tr></thead><tbody>${sigs.slice(0, 5).map((s) => {
       const sig = String(s.signature || "");
-      const amtView = isConf ? `<span class="cipher-pill">${esc(core.maskElGamalCiphertext(sig))}</span>` : `<span class="pill-warn">Công khai (SPL)</span>`;
-      const badge = s.err ? `<span class="pill-err">Thất bại</span>` : `<span class="pill-ok">Thành công</span>`;
-      return `<tr><td><a class="tx-hash" target="_blank" rel="noopener" href="https://solscan.io/tx/${encodeURIComponent(sig)}">${esc(sig.slice(0, 12) + "…" + sig.slice(-8))} ↗</a></td><td>${esc(formatRelativeTime(s.blockTime))}</td><td>${amtView}</td><td>${badge}</td></tr>`;
+      return `<tr><td><a class="mono" target="_blank" rel="noopener" href="https://solscan.io/tx/${encodeURIComponent(sig)}">${esc(sig.slice(0, 10))}…${esc(sig.slice(-6))}</a></td><td>${esc(formatRelativeTime(s.blockTime))}</td><td>${s.err ? '<span class="pill-err">Thất bại</span>' : '<span class="pill-ok">Thành công</span>'}</td></tr>`;
     }).join("")}</tbody></table></div>`;
-  }
 
-  const expBox = document.getElementById("exposureBox");
-  if (expBox) {
-    const delText = stable.delegates.length > 0
-      ? `Phát hiện ${stable.delegates.length} quyền ủy quyền chi tiêu (delegate) trên ATA stablecoin — cần kiểm tra lại!`
-      : `Sạch (0 delegate) trên cả 3 ATA USDC / USDT / PYUSD (Slot #${Number(slot || 0).toLocaleString("en-US")}).`;
-    const balCard = isConf
-      ? `Số dư <strong>${esc(stableFmt)}</strong> và <strong>${esc(solFmt)}</strong> đã được ẩn bằng ElGamal Ciphertext; chỉ chủ ví hoặc <strong>Auditor Key</strong> giải mã được.`
-      : `Tra trực tiếp qua PDA ATA (0 API key): lộ <strong>${esc(solFmt)}</strong> và <strong>${esc(stableFmt)}</strong> công khai toàn cầu.`;
-    expBox.innerHTML = `<div class="exposure-grid"><div class="exp-item"><strong>1. Số dư &amp; ATA PDA trực tiếp</strong>${balCard}</div><div class="exp-item"><strong>2. Dấu vết múi giờ (UTC+7)</strong>${esc(tz.summary)}</div><div class="exp-item"><strong>3. An toàn Ủy quyền (Delegate)</strong>${esc(delText)}</div></div>`;
-  }
+  document.getElementById("exposureBox").innerHTML = `<p>Các thông tin trên công khai cho cả thế giới. Từ giờ giao dịch, người ta còn đoán được khi nào chủ ví hoạt động. Dấu vết múi giờ của ví này: ${esc(tz.summary)}</p>`;
   if (risk) renderRiskScanBox(risk);
 }
 
@@ -223,7 +199,7 @@ async function copyAuditSummary() {
   if (!lastAuditSnapshot) return;
   const s = lastAuditSnapshot;
   const text = `SolCheck VN v${window.SolCheckCore.APP_VERSION} Audit — ${s.pubkey}\n• SOL: ${s.sol.toFixed(4)} SOL | Stablecoin (ATA PDA): $${s.stable.totalStableUsd.toFixed(2)}\n• Privacy Exposure: ${s.exposure.labelVi} | UTC+7 Pattern: ${s.tz.summary}\n• Risk Scan (${s.risk?.mode || "browser-rpc-fallback"}): ${s.risk?.labelVi || "Sạch"} | Spam: ${s.risk?.spamTokens?.length || 0} | Delegates: ${s.risk?.riskyDelegates?.length ?? s.stable.delegates.length}\n• Solscan: https://solscan.io/account/${s.pubkey}`;
-  await copyTextSafe(text, "Đã copy bản tóm tắt kết quả kiểm tra ví!");
+  await copyTextSafe(text, "Đã copy kết quả.");
 }
 
 async function inspectWallet(forceRefresh = false) {
@@ -231,8 +207,8 @@ async function inspectWallet(forceRefresh = false) {
   const pubkey = document.getElementById("pubkey").value.trim();
   const txBox = document.getElementById("txContainer");
   if (!core.isValidSolanaAddress(pubkey)) {
-    setStatus("error", "Địa chỉ ví Base58 không hợp lệ");
-    showToast("Địa chỉ ví Solana không đúng định dạng Base58 (32–44 ký tự).", "err");
+    setStatus("error", "Địa chỉ ví chưa đúng");
+    showToast("Địa chỉ ví chưa đúng. Địa chỉ Solana dài 32 đến 44 ký tự.", "err");
     return;
   }
   const heliusActive = Boolean((document.getElementById("heliusKeyInput")?.value || "").trim());
@@ -242,11 +218,10 @@ async function inspectWallet(forceRefresh = false) {
     lastAuditSnapshot = cached.snap;
     renderSolanaPayQr();
     renderAuditSnapshot(cached.snap);
-    setStatus("ok", `${cached.source} • cache 0 ms`);
+    setStatus("ok", "Đã kết nối Solana");
     return;
   }
-  setStatus("loading", "Đang tra cứu Mainnet & ATA PDA...");
-  const t0 = performance.now();
+  setStatus("loading", "Đang đọc dữ liệu...");
   try {
     const [balWrap, sigWrap, stable] = await Promise.all([
       rpcFetch("getBalance", [pubkey]),
@@ -254,9 +229,8 @@ async function inspectWallet(forceRefresh = false) {
       fetchStablecoinAtas(pubkey)
     ]);
     const risk = await fetchWorkerRiskOrFallback(pubkey, stable);
-    const ms = Math.round(performance.now() - t0);
     const srcLabel = risk.mode === "helius-das-proxy" ? `${balWrap.source} + Helius DAS` : balWrap.source;
-    setStatus("ok", `${srcLabel} • ${ms} ms`);
+    setStatus("ok", "Đã kết nối Solana");
 
     const sol = (balWrap.result?.value || 0) / 1e9;
     const slot = balWrap.result?.context?.slot || 0;
@@ -273,8 +247,10 @@ async function inspectWallet(forceRefresh = false) {
     renderSolanaPayQr();
     renderAuditSnapshot(snap);
   } catch (e) {
-    setStatus("error", "Không kết nối được Mainnet");
-    txBox.innerHTML = `<div class="empty-state">Tạm thời không truy vấn được mạng Solana (${esc(e.message)}). <button type="button" class="btn btn-sm" style="margin-left:8px;" onclick="inspectWallet(true)">Thử lại</button></div>`;
+    setStatus("error", "Chưa kết nối được Solana");
+    lastAuditSnapshot = null;
+    document.getElementById("riskScanBox").innerHTML = `<div class="answer bad"><strong>Chưa kiểm tra được ví này</strong><p>Mạng Solana không phản hồi. Kết quả phía dưới có thể là của lần xem trước.</p><button type="button" class="btn" onclick="inspectWallet(true)">Thử lại</button></div>`;
+    txBox.innerHTML = `<div class="empty-state">Chưa đọc được dữ liệu từ Solana (${esc(e.message)}). <button type="button" class="btn btn-sm" style="margin-left:8px;" onclick="inspectWallet(true)">Thử lại</button></div>`;
   }
 }
 

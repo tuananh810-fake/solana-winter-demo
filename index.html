@@ -3,295 +3,200 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SolCheck VN v2.4 — Phí nhận USDC Solana, QR Pay &amp; Quét Rủi ro Ví Mainnet</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2337352f'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700' font-size='18'>S</text></svg>" />
+  <title>SolCheck VN: khách trả USD, về tay bạn còn bao nhiêu?</title>
+  <meta name="description" content="So sánh tiền thực nhận qua SWIFT, Payoneer và USDC, tạo hóa đơn USDC, và kiểm tra ví Solana. Miễn phí, chạy ngay trên trình duyệt." />
+  <meta name="theme-color" content="#0f2f3a" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f2f3a'/%3E%3Crect x='6' y='8' width='20' height='4' fill='%237cc7d6'/%3E%3Crect x='6' y='14' width='15' height='4' fill='%237cc7d6'/%3E%3Crect x='6' y='20' width='10' height='4' fill='%23e98a7f'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <script src="./vendor/qrcode.min.js?v=2.4.2"></script>
-  <link rel="stylesheet" href="./styles.css?v=2.4.2">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="./vendor/qrcode.min.js?v=2.4.3"></script>
+  <link rel="stylesheet" href="./styles.css?v=2.4.3">
 </head>
 <body>
-  <nav class="topbar">
-    <div class="topbar-left">
-      <span class="brand-mark">S</span>
-      <span>SolCheck VN</span>
-      <span class="ver-pill">v2.4</span>
-      <span class="crumb-sep topbar-crumb">/</span>
-      <span class="topbar-crumb" style="color: var(--ink-secondary); font-weight: 400;">Winter Challenge</span>
-    </div>
-    <div class="live-pill" id="networkBadge">
-      <span class="live-dot" id="liveDot"></span>
-      <span id="rpcStatus">Solana Mainnet sẵn sàng</span>
-    </div>
-  </nav>
+  <header class="topbar">
+    <a class="brand" href="./">SolCheck VN</a>
+    <nav aria-label="Chính">
+      <a href="#phi">So sánh phí</a>
+      <a href="#hoa-don">Hóa đơn USDC</a>
+      <a href="#vi">Kiểm tra ví</a>
+    </nav>
+  </header>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <main class="page">
-    <div id="toast" class="toast" role="status" aria-live="polite"></div>
-
-    <header class="page-header">
-      <div class="page-kicker">Superteam Vietnam • Winter Challenge | Race Update #2</div>
-      <h1>Nhận tiền quốc tế &amp; Kiểm tra Riêng tư trên Solana</h1>
-      <p class="page-lead">
-        So sánh số tiền thực nhận qua SWIFT, Payoneer và USDC Solana bằng VND, tạo hóa đơn QR Solana Pay offline, và tra cứu trực tiếp số dư SOL / USDC / USDT / PYUSD (Token-2022) qua PDA ATA ngay trên trình duyệt mà không cần API key.
-      </p>
-    </header>
-
-    <!-- SECTION 1: 3-Way Payout Comparison -->
-    <section class="section">
-      <div class="section-head">
-        <h2>1. So sánh thực nhận khi làm freelance / bounty tại Việt Nam</h2>
-        <span>Ước tính nhanh bằng VND</span>
-      </div>
-
-      <div class="card">
-        <div class="chips" id="amountPresets">
-          <button type="button" class="chip" onclick="setPreset(100, this)">$100</button>
-          <button type="button" class="chip active" onclick="setPreset(300, this)">$300</button>
-          <button type="button" class="chip" onclick="setPreset(500, this)">$500</button>
-          <button type="button" class="chip" onclick="setPreset(1000, this)">$1,000</button>
+  <main>
+    <!-- 1. SO SÁNH PHÍ -->
+    <section class="fees" id="phi">
+      <div class="wrap">
+        <h1>
+          <label for="amountUsd">Khách trả</label>
+          <span class="amount-box"><input id="amountUsd" type="number" inputmode="decimal" value="300" min="1" step="1" oninput="onCustomAmount()" /> USD,</span>
+          <span class="ask">về tay bạn còn bao nhiêu?</span>
+        </h1>
+        <div class="chips" id="amountPresets" role="group" aria-label="Chọn nhanh số tiền">
+          <button type="button" class="chip" onclick="setPreset(100, this)">100</button>
+          <button type="button" class="chip active" onclick="setPreset(300, this)">300</button>
+          <button type="button" class="chip" onclick="setPreset(1000, this)">1.000</button>
+          <button type="button" class="chip" onclick="setPreset(10000, this)">10.000</button>
         </div>
 
-        <div class="input-grid">
-          <div class="field">
-            <label for="amountUsd">Số tiền nhận mỗi kỳ (USD)</label>
-            <input id="amountUsd" type="number" value="300" min="1" step="1" oninput="onCustomAmount()" />
+        <div class="routes">
+          <div class="route" id="routeSwift">
+            <h2>Chuyển khoản SWIFT</h2>
+            <div class="bar" aria-hidden="true"><i id="swiftBar"></i></div>
+            <strong class="net" id="swiftNet">–</strong>
+            <span class="lost" id="swiftFee">–</span>
+            <span class="when">2 đến 5 ngày</span>
           </div>
-          <div class="field">
-            <label for="vndRate">
-              Tỷ giá tham khảo (VND / USD) ·
-              <button type="button" class="fx-link" onclick="setFx(25500)">25.5k</button> ·
-              <button type="button" class="fx-link" onclick="setFx(26000)">26k</button> ·
-              <button type="button" class="fx-link" onclick="setFx(26500)">26.5k</button>
-            </label>
-            <input id="vndRate" type="number" value="26500" step="100" oninput="calcFees()" />
+          <div class="route" id="routePayo">
+            <h2>Payoneer hoặc Wise</h2>
+            <div class="bar" aria-hidden="true"><i id="payoBar"></i></div>
+            <strong class="net" id="payoNet">–</strong>
+            <span class="lost" id="payoFee">–</span>
+            <span class="when">1 đến 2 ngày</span>
           </div>
-          <div class="field">
-            <label for="offrampPct">Chi phí đổi USDC ra VND (%) · số giả định, hãy sửa theo giá bạn bán được</label>
-            <input id="offrampPct" type="number" value="1" min="0" max="100" step="0.1" oninput="calcFees()" />
-          </div>
-        </div>
-
-        <div class="compare-grid">
-          <div class="compare-col">
-            <span class="col-tag tag-bank">Chuyển khoản SWIFT</span>
-            <div class="big-num" id="swiftNet">--</div>
-            <div class="big-sub">Thực nhận về ngân hàng VN</div>
-            <div class="meta-list">
-              <div class="meta-row"><span>Phí điện &amp; trung gian</span><strong id="swiftFee">--</strong></div>
-              <div class="meta-row"><span>Thời gian về</span><strong>2 – 5 ngày</strong></div>
-            </div>
-          </div>
-
-          <div class="compare-col">
-            <span class="col-tag tag-mid">Payoneer / Wise (~2.5%)</span>
-            <div class="big-num" id="payoNet">--</div>
-            <div class="big-sub">Thực nhận sau phí rút + spread</div>
-            <div class="meta-list">
-              <div class="meta-row"><span>Phí ước tính</span><strong id="payoFee">--</strong></div>
-              <div class="meta-row"><span>Thời gian về</span><strong>1 – 2 ngày</strong></div>
-            </div>
-          </div>
-
-          <div class="compare-col best">
-            <span class="col-tag tag-sol">USDC trên mạng Solana</span>
-            <div class="big-num green" id="solNet">--</div>
-            <div class="big-sub">Ước tính sau khi đổi ra VND</div>
-            <div class="meta-list">
-              <div class="meta-row"><span>Phí mạng Solana</span><strong id="solFee">--</strong></div>
-              <div class="meta-row"><span>Phí đổi ra VND</span><strong id="offrampFee">--</strong></div>
-              <div class="meta-row"><span>Thời gian về ví</span><strong>Vài giây, chưa tính lúc bán ra VND</strong></div>
-            </div>
+          <div class="route" id="routeSol">
+            <h2>USDC qua Solana</h2>
+            <div class="bar" aria-hidden="true"><i id="solBar"></i></div>
+            <strong class="net" id="solNet">–</strong>
+            <span class="lost" id="solFee">–</span>
+            <span class="when">Vài giây về ví, rồi bạn tự bán ra VND</span>
           </div>
         </div>
+        <p class="verdict" id="savedVnd" aria-live="polite">–</p>
 
-        <div class="savings-banner">
-          <span id="savedLabel">Tiết kiệm so với SWIFT mỗi lần nhận (và 1 năm / 12 kỳ)</span>
-          <strong id="savedVnd">--</strong>
+        <div class="assume">
+          <div class="field">
+            <label for="vndRate">Tỷ giá (đồng cho 1 USD)</label>
+            <input id="vndRate" type="number" inputmode="numeric" value="26500" step="100" oninput="calcFees()" />
+          </div>
+          <div class="field">
+            <label for="offrampPct">Mất khi đổi USDC ra VND (%)</label>
+            <input id="offrampPct" type="number" inputmode="decimal" value="1" min="0" max="100" step="0.1" oninput="calcFees()" />
+          </div>
+          <p>Đây là ước tính: SWIFT mất khoảng 30 USD mỗi lần, Payoneer hoặc Wise khoảng 2,5%. Mức 1% khi đổi USDC là số giả định. Hãy sửa theo giá bạn bán được thật.</p>
         </div>
       </div>
     </section>
 
-    <!-- SECTION 2: Zero-Cost Pure Client-Side Solana Pay USDC Invoice & QR -->
-    <section class="section">
-      <div class="section-head">
-        <h2>2. Tạo yêu cầu nhận USDC chuẩn Solana Pay (Offline SVG QR)</h2>
-        <span>Quét bằng Phantom / Solflare · 0 phí API</span>
-      </div>
-
-      <div class="card">
-        <div class="pay-grid">
-          <div class="qr-box" id="solanaPayQr" aria-label="Mã QR thanh toán USDC chuẩn Solana Pay"></div>
-          <div style="width:100%;">
-            <div class="field" style="margin-bottom:10px;">
-              <label for="payWallet">Ví nhận USDC (Solana — tự đồng bộ với Mục 3)</label>
-              <input id="payWallet" type="text" value="86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY" placeholder="Dán địa chỉ ví Solana nhận tiền của bạn..." style="font-family:'JetBrains Mono',monospace;font-size:12.5px;" oninput="onPayWalletChange()" />
-              <div id="payWalletHint" role="status" aria-live="polite" style="font-size:12px;color:var(--amber);margin-top:4px;"></div>
+    <!-- 2. HÓA ĐƠN USDC -->
+    <section class="wrap block" id="hoa-don">
+      <h2 class="title">Gửi khách một hóa đơn USDC</h2>
+      <p class="lead">Khách quét mã bằng ví Phantom hoặc Solflare là điền sẵn số tiền và ví của bạn. Mã được vẽ ngay trên máy bạn, không gửi đi đâu.</p>
+      <div class="invoice">
+        <div class="invoice-form">
+          <div class="field">
+            <label for="payWallet">Ví Solana nhận tiền</label>
+            <div class="with-btn">
+              <input id="payWallet" class="mono" type="text" placeholder="Dán địa chỉ ví của bạn" autocomplete="off" spellcheck="false" oninput="onPayWalletChange()" />
+              <button type="button" class="btn" onclick="connectPhantom()">Lấy từ Phantom</button>
             </div>
-            <div class="pay-fields">
-              <div class="field">
-                <label for="payAmountUsd">Số tiền (USDC)</label>
-                <input id="payAmountUsd" type="number" value="300" min="0.01" step="1" oninput="onPayAmountChange()" />
-              </div>
-              <div class="field">
-                <label for="invoiceMemo">Nội dung thanh toán (Message &amp; Memo gửi khách)</label>
-                <input id="invoiceMemo" type="text" value="Freelance Milestone #1" maxlength="64" oninput="renderSolanaPayQr()" />
-              </div>
+            <p id="payWalletHint" class="hint warn" role="status" aria-live="polite"></p>
+          </div>
+          <div class="two">
+            <div class="field">
+              <label for="payAmountUsd">Số tiền (USDC)</label>
+              <input id="payAmountUsd" type="number" inputmode="decimal" value="300" min="0.01" step="1" oninput="onPayAmountChange()" />
             </div>
-            <div style="font-size:13px;color:var(--ink-secondary);">
-              Nhận <strong id="qrSummaryAmt" style="color:var(--ink);">300 USDC</strong> vào ví <code id="qrSummaryWallet" style="font-family:'JetBrains Mono',monospace;font-size:12px;">--</code> (chuẩn <span style="font-weight:500;">Solana Pay SPL-USDC</span>, vẽ QR 100% trên trình duyệt).
-            </div>
-            <div class="uri-box" id="solanaPayUri">--</div>
-            <div class="btn-row">
-              <button type="button" class="btn btn-primary" onclick="copySolanaPayUri()">Copy Link Solana Pay</button>
-              <button type="button" class="btn" onclick="copyClientInvoice('en')">Copy Invoice (EN)</button>
-              <button type="button" class="btn" onclick="copyClientInvoice('vi')">Copy Hóa đơn (VI)</button>
-              <button type="button" class="btn" onclick="downloadQrSvg()">Tải QR (.svg)</button>
+            <div class="field">
+              <label for="invoiceMemo">Nội dung</label>
+              <input id="invoiceMemo" type="text" value="Freelance Milestone #1" maxlength="64" oninput="renderSolanaPayQr()" />
             </div>
           </div>
+          <p class="hint">Nội dung này công khai trên blockchain. Đừng ghi thông tin riêng.</p>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" onclick="copyClientInvoice('en')">Copy hóa đơn tiếng Anh</button>
+            <button type="button" class="btn" onclick="copyClientInvoice('vi')">Copy hóa đơn tiếng Việt</button>
+            <button type="button" class="btn" onclick="copySolanaPayUri()">Copy link thanh toán</button>
+            <button type="button" class="btn" onclick="downloadQrSvg()">Tải mã QR</button>
+          </div>
+        </div>
+        <div class="ticket">
+          <div class="qr-box" id="solanaPayQr" aria-label="Mã QR thanh toán USDC"></div>
+          <strong id="qrSummaryAmt">300 USDC</strong>
+          <span class="mono" id="qrSummaryWallet">–</span>
+          <details><summary>Xem link đầy đủ</summary><div class="uri-box mono" id="solanaPayUri">–</div></details>
         </div>
       </div>
     </section>
 
-    <!-- SECTION 3: Real Solana Mainnet Wallet + Deterministic ATA PDA + Privacy Exposure -->
-    <section class="section">
-      <div class="section-head">
-        <h2>3. Tra cứu ví Mainnet (ATA PDA) &amp; Kiểm toán Riêng tư</h2>
-        <span>Đọc trực tiếp USDC / USDT / PYUSD không cần API key</span>
-      </div>
-
-      <div class="card">
-        <div class="chips" id="walletPresets">
-          <button type="button" class="chip active" onclick="loadPresetWallet('demo', this)">Ví mẫu có SOL &amp; USDC thật</button>
-          <button type="button" class="chip" onclick="loadPresetWallet('mine', this)">Ví của tác giả (xem thử)</button>
-        </div>
-
-        <div class="search-row">
-          <input id="pubkey" type="text" value="86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY" placeholder="Dán địa chỉ ví Solana Base58 bất kỳ (nhấn Enter để tra cứu)..." onkeydown="if(event.key==='Enter'){event.preventDefault();inspectWallet(true);}" oninput="syncWalletInputs(this.value, 'pubkey'); renderSolanaPayQr()" />
+    <!-- 3. KIỂM TRA VÍ -->
+    <section class="wallet" id="vi">
+      <div class="wrap">
+        <h2 class="title">Có ai rút được tiền từ ví của bạn không?</h2>
+        <p class="lead">Dán địa chỉ ví để xem ai đang có quyền rút, và người lạ thấy được gì. Chỉ cần địa chỉ công khai. Đừng bao giờ nhập cụm từ khôi phục vào đây hay bất kỳ trang nào.</p>
+        <div class="with-btn search">
+          <label class="sr-only" for="pubkey">Địa chỉ ví Solana cần kiểm tra</label>
+          <input id="pubkey" class="mono" type="text" value="86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY" placeholder="Dán địa chỉ ví Solana" autocomplete="off" spellcheck="false" onkeydown="if(event.key==='Enter'){event.preventDefault();inspectWallet(true);}" oninput="syncWalletInputs(this.value, 'pubkey')" />
           <button type="button" class="btn btn-primary" onclick="inspectWallet(true)">Kiểm tra ví</button>
         </div>
-
-        <div class="toolbar-row">
-          <div class="btn-row">
-            <button type="button" class="btn btn-sm" onclick="connectPhantom()">Nối Phantom</button>
-            <button type="button" class="btn btn-sm" onclick="copyAddress()">Copy ví</button>
-            <button type="button" class="btn btn-sm" onclick="shareCheckLink()">Chia sẻ link</button>
-            <button type="button" class="btn btn-sm" onclick="copyAuditSummary()">Copy báo cáo</button>
-            <a id="solscanWalletLink" class="btn btn-sm" href="https://solscan.io/account/86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY" target="_blank" rel="noopener">Solscan ↗</a>
+        <div class="under-search">
+          <div class="chips" id="walletPresets" role="group" aria-label="Ví xem thử">
+            <button type="button" class="chip active" onclick="loadPresetWallet('demo', this)">Ví mẫu</button>
+            <button type="button" class="chip" onclick="loadPresetWallet('mine', this)">Ví của tác giả</button>
           </div>
-
-          <div class="seg-toggle" id="viewModeToggle" role="group" aria-label="Chế độ xem dữ liệu ví">
-            <button type="button" class="seg-btn active" data-mode="public" onclick="setPrivacyPreviewMode(false)">SPL công khai</button>
-            <button type="button" class="seg-btn" data-mode="confidential" onclick="setPrivacyPreviewMode(true)">Mô phỏng Token-2022 Confidential</button>
-          </div>
+          <span class="status" id="networkBadge"><span class="live-dot" id="liveDot"></span><span id="rpcStatus">Đang kết nối Solana</span></span>
         </div>
 
-        <div class="metrics">
-          <div class="metric">
-            <div class="metric-label">Số dư SOL</div>
-            <div class="metric-val" id="solBalance">--</div>
-          </div>
-          <div class="metric">
-            <div class="metric-label" id="metric2Label">Số dư USDC (ATA PDA Live)</div>
-            <div class="metric-val green" id="usdcBalance">--</div>
-          </div>
-          <div class="metric">
-            <div class="metric-label">Giao dịch gần nhất</div>
-            <div class="metric-val" id="lastTxAge">--</div>
-          </div>
-          <div class="metric">
-            <div class="metric-label">Rủi ro lộ dữ liệu</div>
-            <div class="metric-val" id="privacyLevel" style="color: var(--amber);">Đang đo...</div>
-          </div>
-        </div>
+        <div id="riskScanBox" aria-live="polite"></div>
 
-        <div id="txContainer">
-          <div class="empty-state">Đang tính PDA ATA &amp; tải dữ liệu trực tiếp từ Solana Mainnet...</div>
-        </div>
+        <h3>Người lạ thấy gì khi có địa chỉ ví này?</h3>
+        <dl class="seen">
+          <div><dt>Số dư SOL</dt><dd id="solBalance">–</dd></div>
+          <div><dt id="metric2Label">Số dư USDC</dt><dd id="usdcBalance">–</dd></div>
+          <div><dt>Giao dịch gần nhất</dt><dd id="lastTxAge">–</dd></div>
+          <div><dt>Mức lộ thông tin</dt><dd id="privacyLevel">–</dd></div>
+        </dl>
         <div id="exposureBox"></div>
-        <div id="riskScanBox"></div>
+        <div class="btn-row">
+          <button type="button" class="btn" onclick="copyAuditSummary()">Copy kết quả</button>
+          <button type="button" class="btn" onclick="shareCheckLink()">Copy link trang này</button>
+          <a id="solscanWalletLink" class="btn" href="https://solscan.io/account/86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY" target="_blank" rel="noopener">Mở trên Solscan</a>
+        </div>
 
-        <details class="adv-rpc">
-          <summary>Tùy chọn nâng cao: Cloudflare Worker Proxy (Helius Free DAS) &amp; RPC riêng</summary>
-          <p style="margin-top:6px;">
-            Mặc định trên GitHub Pages tĩnh, SolCheck VN chạy <strong>100% Browser RPC</strong> (tự tính PDA Ed25519 đọc USDC / USDT / PYUSD, không cần API key). Để quét <strong>toàn bộ SPL token rác &amp; quyền delegate rủi ro</strong> mà không lộ API key ở trình duyệt, hãy nối URL <strong>Cloudflare Worker Proxy</strong> (<code>worker/helius-das-proxy.js</code>, free tier) ở dưới:
-          </p>
-          <div class="adv-rpc-row">
-            <input id="proxyUrlInput" type="url" placeholder="https://solcheck-helius-das-proxy.<you>.workers.dev (tùy chọn)..." autocomplete="off" />
-            <button type="button" class="btn btn-sm" onclick="inspectWallet(true)">Áp dụng Proxy &amp; Quét lại</button>
+        <details class="more"><summary>Giao dịch gần đây</summary><div id="txContainer"><p class="empty-state">Đang đọc dữ liệu từ Solana...</p></div></details>
+
+        <details class="more">
+          <summary>Nếu số tiền được mã hóa thì sao?</summary>
+          <p>Token-2022 có tính năng Confidential Transfers: người gửi và người nhận vẫn công khai, còn số tiền và số dư được mã hóa. Bấm nút dưới để xem ví ở trên sẽ trông thế nào. Đây là mô phỏng, trang này không mã hóa gì thật.</p>
+          <div class="seg-toggle" id="viewModeToggle" role="group" aria-label="Cách hiển thị số tiền">
+            <button type="button" class="seg-btn active" data-mode="public" onclick="setPrivacyPreviewMode(false)">Như hiện tại</button>
+            <button type="button" class="seg-btn" data-mode="confidential" onclick="setPrivacyPreviewMode(true)">Nếu được mã hóa</button>
           </div>
-          <div class="adv-rpc-row">
-            <input id="heliusKeyInput" type="password" placeholder="Hoặc Helius RPC key cục bộ (chỉ giữ trong RAM phiên này)..." autocomplete="off" />
-            <button type="button" class="btn btn-sm" onclick="inspectWallet(true)">Dùng RPC Key</button>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Ai cũng xem được?</th><th>USDC thường</th><th>Token-2022 mã hóa</th></tr></thead>
+              <tbody>
+                <tr><td>Ai gửi, ai nhận</td><td>Có</td><td>Có</td></tr>
+                <tr><td>Số tiền chuyển</td><td>Có</td><td>Không</td></tr>
+                <tr><td>Tổng số dư</td><td>Có</td><td>Không</td></tr>
+              </tbody>
+            </table>
           </div>
         </details>
 
-        <div class="callout">
-          <div class="callout-icon">🔒</div>
-          <div>
-            <strong>Góc nhìn từ workshop Privacy on Solana (Helius)</strong>
-            <p>
-              Chỉ cần 1 địa chỉ ví công khai, bất kỳ ai cũng tính được địa chỉ ATA để xem số dư SOL/USDC, khung giờ hoạt động tại Việt Nam (UTC+7) và toàn bộ lịch sử giao dịch ở bảng trên. Hãy thử bấm nút <strong>"Mô phỏng Token-2022 Confidential"</strong> ở trên để thấy cách <strong>ElGamal + Zero-Knowledge Proof</strong> ẩn toàn bộ số tiền và số dư mà vẫn giữ được quyền kiểm toán khi cần.
-            </p>
-          </div>
-        </div>
+        <details class="more">
+          <summary>Quét mọi token trong ví (cho người biết kỹ thuật)</summary>
+          <p>Mặc định trang chỉ kiểm tra USDC, USDT và PYUSD. Muốn quét cả token rác, hãy tự chạy Cloudflare Worker trong thư mục <span class="mono">worker</span> của mã nguồn rồi dán địa chỉ vào đây.</p>
+          <div class="field"><label for="proxyUrlInput">Địa chỉ Worker</label>
+            <div class="with-btn"><input id="proxyUrlInput" type="url" placeholder="https://...workers.dev" autocomplete="off" /><button type="button" class="btn" onclick="inspectWallet(true)">Quét lại</button></div></div>
+          <div class="field"><label for="heliusKeyInput">Hoặc khóa Helius RPC của bạn</label>
+            <div class="with-btn"><input id="heliusKeyInput" type="password" autocomplete="off" /><button type="button" class="btn" onclick="inspectWallet(true)">Dùng khóa này</button></div>
+            <p class="hint">Khóa chỉ gửi tới Helius và mất khi bạn đóng trang.</p></div>
+        </details>
       </div>
     </section>
-
-    <!-- SECTION 4: Public SPL vs Token-2022 Confidential Transfers -->
-    <section class="section">
-      <div class="section-head">
-        <h2>4. Đối chiếu: SPL Token mặc định vs. Token-2022 Confidential Transfers</h2>
-        <span>Lý do quyền riêng tư cần thiết cho trả lương / bounty</span>
-      </div>
-
-      <div class="card" style="padding: 12px 20px;">
-        <div class="table-wrap">
-          <table class="tx-table" style="margin-top:0;">
-            <thead>
-              <tr>
-                <th>Thông tin trên Blockchain</th>
-                <th>SPL Token mặc định (Hiện tại)</th>
-                <th>Token-2022 Confidential Transfers</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>Địa chỉ Người gửi / Người nhận</strong></td>
-                <td><span class="pill-err">Công khai</span></td>
-                <td><span class="pill-ok">Công khai (dễ tuân thủ kiểm toán)</span></td>
-              </tr>
-              <tr>
-                <td><strong>Số tiền chuyển (Amount)</strong></td>
-                <td><span class="pill-err">Lộ rõ 100% trên Solscan</span></td>
-                <td><span class="pill-ok">Mã hóa ElGamal + ZK Proof</span></td>
-              </tr>
-              <tr>
-                <td><strong>Tổng số dư lương / tài khoản</strong></td>
-                <td><span class="pill-err">Ai cũng tính được ATA &amp; tra số dư</span></td>
-                <td><span class="pill-ok">Chỉ chủ ví giải mã được</span></td>
-              </tr>
-              <tr>
-                <td><strong>Khả năng kiểm toán khi cần</strong></td>
-                <td>Mở công khai toàn cầu</td>
-                <td><span class="pill-ok">Hỗ trợ Auditor Key tùy chọn</span></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <footer>
-      <span>SolCheck VN v2.4 • Built for Superteam Vietnam Winter Challenge &amp; Instagrant</span>
-      <a href="https://github.com/tuananh810-fake/solana-winter-demo" target="_blank" rel="noopener">Mã nguồn trên GitHub ↗</a>
-    </footer>
   </main>
 
-  <script src="./js/solana-pda.js?v=2.4.2"></script>
-  <script src="./js/solcheck-core.js?v=2.4.2"></script>
-  <script src="./js/risk-analyzer.js?v=2.4.2"></script>
-  <script src="./js/remittance-pay.js?v=2.4.2"></script>
-  <script src="./js/wallet-inspector.js?v=2.4.2"></script>
+  <footer class="wrap foot">
+    <span>SolCheck VN v2.4. Race Update #2 cho Superteam Vietnam Winter Challenge.</span>
+    <a href="https://github.com/tuananh810-fake/solana-winter-demo" target="_blank" rel="noopener">Mã nguồn</a>
+  </footer>
+
+  <script src="./js/solana-pda.js?v=2.4.3"></script>
+  <script src="./js/solcheck-core.js?v=2.4.3"></script>
+  <script src="./js/risk-analyzer.js?v=2.4.3"></script>
+  <script src="./js/remittance-pay.js?v=2.4.3"></script>
+  <script src="./js/wallet-inspector.js?v=2.4.3"></script>
 </body>
 </html>

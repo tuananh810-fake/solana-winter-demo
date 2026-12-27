@@ -58,20 +58,20 @@
     const bal = Number(balance) || 0;
     const delAmt = delegatedAmount === null || delegatedAmount === undefined ? null : Number(delegatedAmount);
     let severity = 'MEDIUM';
-    let reasonVi = 'Ủy quyền tồn dư (0 token) — nên thu hồi cho sạch ví.';
+    let reasonVi = 'Quyền rút cũ, hiện không còn token để rút. Nên gỡ bỏ.';
 
     if (isMajorStable && (delAmt === null || delAmt > 0)) {
       severity = 'CRITICAL';
-      reasonVi = 'Quyền delegate đang mở trên stablecoin chính — rủi ro bị rút tiền tự động!';
+      reasonVi = 'Địa chỉ này có thể rút tiền của bạn bất cứ lúc nào.';
     } else if (bal > 0 && delAmt !== null && delAmt >= bal) {
       severity = 'CRITICAL';
-      reasonVi = 'Ủy quyền toàn bộ số dư (100% / không giới hạn) cho bên thứ ba.';
+      reasonVi = 'Địa chỉ này được rút toàn bộ số dư.';
     } else if (isVerified && delAmt !== null && delAmt >= 100) {
       severity = 'CRITICAL';
-      reasonVi = 'Hạn mức ủy quyền lớn trên token có giá trị.';
+      reasonVi = 'Địa chỉ này được rút một khoản lớn.';
     } else if ((delAmt !== null && delAmt > 0) || (delAmt === null && bal > 0)) {
       severity = 'HIGH';
-      reasonVi = 'Đang cấp quyền chi tiêu (delegate) cho địa chỉ bên ngoài.';
+      reasonVi = 'Địa chỉ này được rút một phần số dư.';
     }
     return {
       mint: sanitizeLabel(mint, 64),
@@ -95,22 +95,22 @@
     const signals = [];
 
     if (MARKUP_RE.test(combined)) {
-      signals.push({ code: 'suspicious_markup', severity: 'HIGH', labelVi: 'Chứa mã HTML/XSS đáng ngờ trong metadata' });
+      signals.push({ code: 'suspicious_markup', severity: 'HIGH', labelVi: 'Tên chứa mã lạ' });
     }
     if (PHISHING_URL_RE.test(combined) || PHISHING_LURE_RE.test(combined)) {
-      signals.push({ code: 'phishing_url_or_lure', severity: 'HIGH', labelVi: 'Tên/mô tả chứa link hoặc mồi câu airdrop/claim giả' });
+      signals.push({ code: 'phishing_url_or_lure', severity: 'HIGH', labelVi: 'Tên chứa link hoặc lời mời nhận quà' });
     }
     if (normSym && PROTECTED_SYMBOLS.has(normSym) && VERIFIED_MINTS[mint] !== normSym) {
-      signals.push({ code: 'symbol_impersonation', severity: 'HIGH', labelVi: `Giả mạo ký hiệu ${normSym} (sai địa chỉ mint gốc)` });
+      signals.push({ code: 'symbol_impersonation', severity: 'HIGH', labelVi: `Giả tên ${normSym}` });
     }
     if (isFrozen) {
-      signals.push({ code: 'frozen_honeypot', severity: 'MEDIUM', labelVi: 'Tài khoản token bị đóng băng (frozen / honeypot)' });
+      signals.push({ code: 'frozen_honeypot', severity: 'MEDIUM', labelVi: 'Bị đóng băng, không chuyển đi được' });
     }
     const price = Number(asset?.pricePerToken || 0);
     const decimals = Number(asset?.decimals ?? 0);
     const bal = Number(asset?.uiBalance ?? 0);
     if (!(price > 0) && ((decimals === 0 && bal > 0 && bal <= 10) || (!name && !symbol))) {
-      signals.push({ code: 'unpriced_dust_mint', severity: 'MEDIUM', labelVi: 'Token rác/dust không có giá thị trường hoặc thiếu metadata' });
+      signals.push({ code: 'unpriced_dust_mint', severity: 'MEDIUM', labelVi: 'Không có giá thị trường' });
     }
     return signals;
   }

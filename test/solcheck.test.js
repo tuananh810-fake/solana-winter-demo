@@ -55,16 +55,29 @@ test('timezone fingerprint refuses to conclude from fewer than 5 transactions', 
 
 test('payment QR never falls back to another wallet when the address is invalid', () => {
   const vm = require('node:vm');
-  const els = { pubkey: { value: 'dia-chi-sai' }, amountUsd: { value: '300' }, invoiceMemo: { value: 'x' }, toast: {}, payWallet: { focus() {} } };
+  const els = { pubkey: { value: 'So11111111111111111111111111111111111111112' }, amountUsd: { value: '300' }, invoiceMemo: { value: 'x' }, toast: {}, payWallet: { value: 'dia-chi-sai', focus() {} } };
   const ctx = { window: { SolCheckCore: core }, document: { getElementById: (id) => els[id] || null } };
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/remittance-pay.js'), 'utf8'), ctx);
   assert.equal(ctx.getSolanaPayInfo(), null);
-  els.pubkey.value = '86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY';
+  els.payWallet.value = '86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY';
   assert.ok(ctx.getSolanaPayInfo());
   assert.equal(ctx.getSendablePayInfo(), null, 'Demo wallet must not be sendable');
-  els.pubkey.value = 'So11111111111111111111111111111111111111112';
+  els.payWallet.value = 'So11111111111111111111111111111111111111112';
   assert.ok(ctx.getSendablePayInfo().uri.startsWith('solana:So1111'));
+});
+
+test('sample wallets shown in the inspector never reach the payment form', () => {
+  const vm = require('node:vm');
+  const els = { pubkey: { value: '' }, payWallet: { value: '', focus() {} }, amountUsd: { value: '300' }, payWalletHint: {} };
+  const ctx = { window: { SolCheckCore: core }, document: { getElementById: (id) => els[id] || null } };
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/remittance-pay.js'), 'utf8'), ctx);
+  ctx.syncWalletInputs('86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY', 'preset');
+  assert.equal(els.pubkey.value, '86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY');
+  assert.equal(els.payWallet.value, '');
+  ctx.syncWalletInputs('So11111111111111111111111111111111111111112', 'phantom');
+  assert.equal(els.payWallet.value, 'So11111111111111111111111111111111111111112');
 });
 
 test('buildSolanaPayUsdcUri enforces base58 validation and RFC-3986 percent encoding', () => {
@@ -186,7 +199,7 @@ test('cross-artifact version parity matches APP_VERSION across HTML, README, AGE
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   assert.match(html, /Race Update #2/, 'index.html kicker must reflect Race Update #2 for v2.4');
   assert.doesNotMatch(html, /Race Update #1/, 'index.html must not contain stale Race Update #1 text');
-  assert.match(html, /\?v=2\.4\.2/, 'Modified v2.4 assets must bump cache-bust query tag');
+  assert.match(html, /\?v=2\.4\.3/, 'Modified v2.4 assets must bump cache-bust query tag');
 });
 
 test('Section 2 recipient wallet input (#payWallet) wires two-way sync with #pubkey and human-friendly risk copy', () => {

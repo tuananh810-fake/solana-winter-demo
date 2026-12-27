@@ -58,31 +58,36 @@ function onPayAmountChange() {
   calcFees();
 }
 
+/**
+ * Giữ ô "Ví nhận tiền" và ô "Kiểm tra ví" khớp nhau.
+ * Ví xem thử (preset, init) không bao giờ được điền vào ô nhận tiền.
+ */
 function syncWalletInputs(val, sourceId) {
   const payEl = document.getElementById("payWallet");
   const pubEl = document.getElementById("pubkey");
-  if (payEl && sourceId !== "payWallet" && document.activeElement !== payEl) {
-    payEl.value = val;
+  const trimmed = String(val || "").trim();
+  if (pubEl && sourceId !== "pubkey") pubEl.value = val;
+  if (payEl && sourceId !== "payWallet" && window.SolCheckCore.isValidSolanaAddress(trimmed) && !isSampleWallet(trimmed)) {
+    payEl.value = trimmed;
   }
-  if (pubEl && sourceId !== "pubkey" && document.activeElement !== pubEl) {
-    pubEl.value = val;
-  }
+  updatePayHint();
+  renderSolanaPayQr();
+}
+
+function updatePayHint() {
   const hintEl = document.getElementById("payWalletHint");
-  if (hintEl && window.SolCheckCore) {
-    const trimmed = String(val || "").trim();
-    hintEl.textContent = trimmed && !window.SolCheckCore.isValidSolanaAddress(trimmed)
-      ? "Địa chỉ ví chưa hợp lệ, nên chưa tạo mã QR."
-      : isSampleWallet(trimmed)
-        ? "Đây là ví xem thử, không phải ví của bạn. Hãy dán ví của bạn trước khi gửi cho khách."
-        : "";
-  }
+  const value = (document.getElementById("payWallet")?.value || "").trim();
+  if (!hintEl) return;
+  hintEl.textContent = !value ? ""
+    : !window.SolCheckCore.isValidSolanaAddress(value) ? "Địa chỉ ví chưa đúng, nên chưa tạo mã QR."
+    : isSampleWallet(value) ? "Đây là ví xem thử, không phải ví của bạn. Hãy dán ví của bạn."
+    : "Kiểm tra lại vài ký tự đầu và cuối trước khi gửi. Tiền đã chuyển nhầm thì không lấy lại được.";
 }
 
 function onPayWalletChange() {
   const payEl = document.getElementById("payWallet");
   if (!payEl) return;
-  syncWalletInputs(payEl.value, "payWallet");
-  document.querySelectorAll("#walletPresets .chip").forEach((b) => b.classList.remove("active"));
+  updatePayHint();
   renderSolanaPayQr();
 }
 
@@ -93,7 +98,7 @@ function setFx(rate) {
 
 function getSolanaPayInfo() {
   const core = window.SolCheckCore;
-  const wallet = (document.getElementById("pubkey").value || "").trim();
+  const wallet = (document.getElementById("payWallet").value || "").trim();
   const amount = Math.max(0.01, Number(document.getElementById("amountUsd").value) || 0);
   const memo = (document.getElementById("invoiceMemo")?.value || "").trim();
   // Ví sai thì không tạo link: tuyệt đối không tự thay bằng một ví khác.
@@ -118,7 +123,7 @@ function getSolanaPayInfo() {
 function getSendablePayInfo() {
   const info = getSolanaPayInfo();
   if (info && !isSampleWallet(info.wallet)) return info;
-  showToast(info ? "Đang để ví xem thử. Hãy dán ví của bạn vào ô Ví nhận USDC trước." : "Địa chỉ ví chưa hợp lệ.", "err");
+  showToast(info ? "Đang để ví xem thử. Hãy dán ví của bạn trước." : "Hãy dán địa chỉ ví của bạn trước.", "err");
   document.getElementById("payWallet")?.focus();
   return null;
 }
@@ -130,13 +135,13 @@ function renderSolanaPayQr() {
   const walEl = document.getElementById("qrSummaryWallet");
   const box = document.getElementById("solanaPayQr");
   if (!info) {
-    if (uriEl) uriEl.textContent = "Chưa có link: địa chỉ ví chưa hợp lệ.";
-    if (walEl) walEl.textContent = "--";
-    if (box) box.innerHTML = "";
+    if (uriEl) uriEl.textContent = "Chưa có link vì chưa có ví nhận.";
+    if (walEl) walEl.textContent = "Chưa có ví nhận";
+    if (box) box.textContent = "Dán ví của bạn để tạo mã";
     return;
   }
   if (uriEl) uriEl.textContent = info.uri;
-  if (amtEl) amtEl.textContent = `${info.amount.toLocaleString("en-US")} USDC`;
+  if (amtEl) amtEl.textContent = `${info.amount.toLocaleString("vi-VN")} USDC`;
   if (walEl) walEl.textContent = info.wallet.slice(0, 6) + "…" + info.wallet.slice(-6);
   if (box && typeof window.qrcode === "function") {
     const qr = window.qrcode(0, "M");
@@ -158,7 +163,7 @@ async function copyTextSafe(text, okMsg) {
 async function copySolanaPayUri() {
   const info = getSendablePayInfo();
   if (!info) return;
-  await copyTextSafe(info.uri, "Đã copy liên kết Solana Pay USDC chuẩn mở trực tiếp bằng Phantom / Solflare.");
+  await copyTextSafe(info.uri, "Đã copy link thanh toán.");
 }
 
 async function copyClientInvoice(lang) {
@@ -172,7 +177,7 @@ async function copyClientInvoice(lang) {
     : `Chào bạn, gửi bạn thông tin thanh toán USDC trên mạng Solana cho "${memo || "Milestone"}":\n• Số tiền: ${amount} USDC (~${vndEst} trước phí đổi ra VND, phí mạng < 15 đ)\n• Địa chỉ ví Solana: ${wallet}\n• Link Solana Pay: ${uri}\nCảm ơn bạn!`;
   await copyTextSafe(
     text,
-    lang === "en" ? "Đã copy mẫu Invoice tiếng Anh sẵn sàng gửi khách quốc tế!" : "Đã copy mẫu yêu cầu thanh toán tiếng Việt!"
+    "Đã copy hóa đơn. Dán vào chat hoặc email để gửi khách."
   );
 }
 
@@ -186,7 +191,7 @@ function downloadQrSvg() {
   a.download = "solcheck-solana-pay-usdc-qr.svg";
   a.click();
   URL.revokeObjectURL(url);
-  showToast("Đã tải mã QR thanh toán USDC (.svg).", "ok");
+  showToast("Đã tải mã QR.", "ok");
 }
 
 async function shareCheckLink() {
@@ -198,7 +203,7 @@ async function shareCheckLink() {
   if (amount) params.set("amount", amount);
   if (memo) params.set("memo", memo);
   const url = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
-  await copyTextSafe(url, "Đã copy link chia sẻ SolCheck VN (kèm địa chỉ ví, số tiền & ghi chú).");
+  await copyTextSafe(url, "Đã copy link. Link này chứa địa chỉ ví, số tiền và nội dung hóa đơn.");
 }
 
 function calcFees() {
@@ -208,6 +213,8 @@ function calcFees() {
     payEl.value = mainEl.value;
   }
   const amount = Math.max(0, Number(mainEl.value) || 0);
+  // Ô số tiền nằm trong câu tiêu đề nên co giãn theo số chữ số.
+  if (mainEl.style) mainEl.style.width = `${Math.max(3, String(mainEl.value).length) + 1.2}ch`;
   const rate = Math.max(1, Number(document.getElementById("vndRate").value) || 26500);
   const r = window.SolCheckCore.computeRemittanceSavings({
     amountUsd: amount,
@@ -215,18 +222,24 @@ function calcFees() {
     offrampPct: Number(document.getElementById("offrampPct")?.value) || 0
   });
 
-  document.getElementById("swiftNet").textContent = fmtVnd(r.swiftNetVnd);
-  document.getElementById("swiftFee").textContent = `~${r.swiftFeeUsd.toFixed(0)} USD`;
-  document.getElementById("payoNet").textContent = fmtVnd(r.wiseNetVnd);
-  document.getElementById("payoFee").textContent = `~${r.wiseFeeUsd.toFixed(1)} USD`;
-  document.getElementById("solNet").textContent = fmtVnd(r.solanaNetVnd);
-  document.getElementById("solFee").textContent = "< 15 đ (~$0.0005)";
-  document.getElementById("offrampFee").textContent = `~${r.offrampFeeUsd.toFixed(1)} USD`;
-  const better = r.savedVsSwiftVnd >= 0;
-  document.getElementById("savedLabel").textContent = better
-    ? "USDC nhận nhiều hơn SWIFT mỗi lần (và 1 năm / 12 kỳ)"
-    : "USDC nhận ít hơn SWIFT mỗi lần (và 1 năm / 12 kỳ)";
-  document.getElementById("savedVnd").textContent =
-    `${fmtVnd(Math.abs(r.savedVsSwiftVnd))} / lần (${Math.abs(r.pctSavedVsSwift).toFixed(1)}%) · ${fmtVnd(Math.abs(r.annualSavedVsSwiftVnd))} / năm`;
+  // Số ước tính nên làm tròn tới nghìn đồng, tránh tạo cảm giác chính xác giả.
+  const round = (vnd) => fmtVnd(Math.round(vnd / 1000) * 1000);
+  const gross = r.grossUsd * r.fxVnd;
+  const routes = [
+    { id: "Swift", key: "swift", name: "chuyển khoản SWIFT", net: r.swiftNetVnd },
+    { id: "Payo", key: "payo", name: "Payoneer hoặc Wise", net: r.wiseNetVnd },
+    { id: "Sol", key: "sol", name: "USDC qua Solana", net: r.solanaNetVnd }
+  ];
+  const ranked = [...routes].sort((a, b) => b.net - a.net);
+  for (const route of routes) {
+    const share = gross > 0 ? route.net / gross : 0;
+    document.getElementById(`${route.key}Net`).textContent = gross > 0 ? round(route.net) : "–";
+    document.getElementById(`${route.key}Fee`).textContent = gross > 0 ? `Mất ${round(gross - route.net)} (${((1 - share) * 100).toLocaleString("vi-VN", { maximumFractionDigits: 1 })}%)` : "–";
+    document.getElementById(`${route.key}Bar`).style.width = `${(share * 100).toFixed(2)}%`;
+    document.getElementById(`route${route.id}`).classList.toggle("best", gross > 0 && route === ranked[0]);
+  }
+  document.getElementById("savedVnd").textContent = gross > 0
+    ? `Với ${r.grossUsd.toLocaleString("vi-VN")} USD, ${ranked[0].name} lợi nhất: hơn ${ranked[1].name} khoảng ${round(ranked[0].net - ranked[1].net)} mỗi lần nhận.`
+    : "Nhập số tiền khách trả để so sánh.";
   renderSolanaPayQr();
 }

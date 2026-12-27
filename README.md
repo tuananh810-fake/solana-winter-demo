@@ -5,7 +5,7 @@ Built for **Superteam Vietnam — Build Station: Winter Challenge (`#WinterChall
 - **Live Zero-Backend Web App (GitHub Pages):** https://tuananh810-fake.github.io/solana-winter-demo/
 - **Demo Video (Race Update #1, 2m19s Vietnamese Walkthrough):** https://github.com/tuananh810-fake/solana-winter-demo/releases/download/v2.3.0/solcheck_vn_final.mp4
 - **Race Update #2 Script & Instagrant Pitch (v2.4):** [`VIDEO_SCRIPT_RACE2_VI.md`](./VIDEO_SCRIPT_RACE2_VI.md)
-- **Automated Unit, Ed25519 PDA, Risk, Worker Security & Parity Tests (`24/24 PASS` + GitHub Actions CI):** `node --test test/solcheck.test.js test/helius-proxy.test.js`
+- **Automated Unit, Ed25519 PDA, Risk, Worker Security & Parity Tests (`25/25 PASS` + GitHub Actions CI):** `node --test test/solcheck.test.js test/helius-proxy.test.js`
 - **Project Memory Bank:** [`AGENTS.md`](./AGENTS.md)
 
 ## Dual-Layer Architecture (v2.4 — Helius Free DAS Worker Proxy + 100% Browser RPC Fallback)
@@ -36,8 +36,8 @@ flowchart TD
 4. **Hardened Cloudflare Worker Proxy (`worker/helius-das-proxy.js`, `<= 200 LOC`) + SPL Spam & Risky Delegate Engine (`js/risk-analyzer.js`):**
    - Server-side `env.HELIUS_API_KEY` (never shipped to frontend), strict `Origin` CORS allowlist (never `*`), `Base58` input validation, `1 KB` body cap, `7s` upstream timeout, per-IP rate limiting (`429`), security headers (`CSP`, `X-Frame-Options: DENY`, `nosniff`), `60s` edge cache, and redacted `502` error responses.
    - Detects phishing/lure SPL tokens, spoofed `USDC`/`USDT`/`PYUSD`/`SOL`/`JUP` mints, metadata XSS markup, frozen honeypot accounts, and `CRITICAL`/`HIGH`/`MEDIUM` SPL spending delegates.
-   - Ships with an offline **"Xem mẫu cảnh báo DAS"** preview toggle on static GitHub Pages and guarantees **0 unconfigured `/api/*` network errors** when no Worker URL is set.
-5. **Clean Anti-Monolith Architecture:** Every first-party source file is `<= 350 LOC` (`worker/helius-das-proxy.js` `<= 200 LOC`), zero npm build dependencies, backed by **24 automated Node.js tests** and GitHub Actions CI.
+   - Ships with an offline **"Xem thử một ví có vấn đề"** preview toggle on static GitHub Pages and guarantees **0 unconfigured `/api/*` network errors** when no Worker URL is set.
+5. **Clean Anti-Monolith Architecture:** Every first-party source file is `<= 350 LOC` (`worker/helius-das-proxy.js` `<= 200 LOC`), zero npm build dependencies, backed by **25 automated Node.js tests** and GitHub Actions CI.
 
 ## What Actually Runs & Known Limits
 | Component | Status | Notes |
@@ -45,7 +45,7 @@ flowchart TD
 | VND Remittance Math + Offline Solana Pay SVG QR + EN/VI Invoice Copy | **100% Live & Tested** | Pure client-side (`js/solcheck-core.js`, `js/remittance-pay.js`); zero backend cost; verified by `test/solcheck.test.js`. |
 | Live Mainnet SOL, USDC, USDT & PYUSD (Token-2022) Balances + Delegate Check | **100% Live (Zero API Key)** | Browser RPC fallback via Ed25519 ATA PDA (`js/solana-pda.js`) + `getMultipleAccounts` (`30s` TTL cache). |
 | UTC+7 Activity Fingerprint + 0–100 Privacy Score + Confidential View Toggle | **100% Live on Real TXs** | Analyzes real `getSignaturesForAddress(limit=20)` timestamps; Confidential toggle visualizes ElGamal masking on live balances & TXs. |
-| SPL Spam / Spoofing & Delegate Risk Analyzer (`js/risk-analyzer.js`) | **100% Live & Tested** | Runs Browser RPC fallback on 3 stablecoin ATAs by default on GitHub Pages + 1-click offline `"Xem mẫu cảnh báo DAS"` preview; scans all SPL mints when connected to a deployed Worker URL. |
+| SPL Spam / Spoofing & Delegate Risk Analyzer (`js/risk-analyzer.js`) | **100% Live & Tested** | Runs Browser RPC fallback on 3 stablecoin ATAs by default on GitHub Pages + 1-click offline `"Xem thử một ví có vấn đề"` preview; scans all SPL mints when connected to a deployed Worker URL. |
 | Cloudflare Worker Helius Free DAS Proxy (`worker/helius-das-proxy.js`, `177 LOC`) | **Code Ready & Unit-Tested (Not Yet Deployed Publicly)** | Verified in `test/helius-proxy.test.js` (CORS allowlist, Base58 check, 1 KB cap, rate limit, secret redaction); requires `wrangler secret put HELIUS_API_KEY` + `wrangler deploy` on a free Cloudflare account. Live GitHub Pages sends `0` unconfigured `/api/*` requests. |
 | On-Chain SPL `Revoke` Signing & Community Traction (50–100 verified checks) | **Planned (Instagrant M1–M3)** | Current build is read-only audit with zero fabricated usage claims; Phantom/Solflare `Revoke` signing and community onboarding are scoped to Superteam VN Instagrant milestones. |
 
