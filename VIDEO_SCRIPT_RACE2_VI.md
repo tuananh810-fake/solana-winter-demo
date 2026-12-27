@@ -69,7 +69,7 @@ Bản tóm tắt ngắn gọn để dán vào phần *Project Summary & Mileston
 - **Mức đề xuất:** **2,500 USDC** (3 mốc nghiệm thu kỹ thuật trong 4 tuần)
 - **Đã chạy thật & kiểm chứng sẵn (v2.4):**
   - Ứng dụng tĩnh chạy 0 lỗi console/network (Desktop `1280×800` & Mobile `375×812` `0px` overflow): so sánh thực nhận VND (SWIFT / Payoneer-Wise / Solana USDC), vẽ QR SVG Solana Pay offline, đọc số dư Mainnet SOL/USDC/USDT/PYUSD bằng Ed25519 ATA PDA không cần key, phân tích múi giờ UTC+7 và mô phỏng Token-2022 Confidential.
-  - Đã có mã nguồn Cloudflare Worker proxy gọi Helius Free DAS (`worker/helius-das-proxy.js`, `177 LOC`) + bộ phân tích SPL rác/giả mạo & delegate (`js/risk-analyzer.js`) + `25/25` unit test xanh trên GitHub Actions CI. Chưa đo traction cộng đồng công khai (mục tiêu đặt ở Milestone 3).
+  - Đã có mã nguồn Cloudflare Worker proxy gọi Helius Free DAS (`worker/helius-das-proxy.js`, `177 LOC`) + bộ phân tích SPL rác/giả mạo & delegate (`js/risk-analyzer.js`) + `26/26` unit test xanh trên GitHub Actions CI. Chưa đo traction cộng đồng công khai (mục tiêu đặt ở Milestone 3).
 
 ### 3 Milestone kỹ thuật (Tổng 2,500 USDC)
 1. **Milestone 1 (Tuần 1–2 · 800 USDC) — Hạ tầng Helius DAS chạy thật & Thu hồi Delegate an toàn:**

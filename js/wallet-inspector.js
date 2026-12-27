@@ -169,7 +169,7 @@ function renderRiskScanBox(liveRisk) {
 
 function renderAuditSnapshot(snap) {
   const core = window.SolCheckCore;
-  const { pubkey, sol, stable, sigs, tz, exposure, risk } = snap;
+  const { pubkey, sol, stable, sigs, history, tz, exposure, risk } = snap;
   const isConf = confidentialPreviewMode;
   const money = (v) => v.toLocaleString("vi-VN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const cipher = (seed) => `<span class="cipher-pill">${esc(core.maskElGamalCiphertext(seed))}</span>`;
@@ -181,11 +181,11 @@ function renderAuditSnapshot(snap) {
   document.getElementById("metric2Label").textContent = held.length > 1 ? "Số dư stablecoin" : "Số dư USDC";
   document.getElementById("solBalance").innerHTML = isConf ? cipher(pubkey + ":sol") : esc(solText);
   document.getElementById("usdcBalance").innerHTML = isConf ? cipher(pubkey + ":usdc") : esc(stableText);
-  document.getElementById("lastTxAge").textContent = sigs.length ? formatRelativeTime(sigs[0].blockTime) : "Chưa có";
+  document.getElementById("lastTxAge").textContent = history.ageLabel || formatRelativeTime(sigs[0].blockTime);
   document.getElementById("privacyLevel").textContent = isConf ? "Số tiền đã ẩn (mô phỏng)" : exposure.labelVi;
 
   document.getElementById("txContainer").innerHTML = !sigs.length
-    ? '<p class="empty-state">Ví này chưa có giao dịch nào.</p>'
+    ? `<p class="empty-state">${esc(history.noteVi)}</p>`
     : `<div class="table-wrap"><table><thead><tr><th>Giao dịch</th><th>Thời gian</th><th>Kết quả</th></tr></thead><tbody>${sigs.slice(0, 5).map((s) => {
       const sig = String(s.signature || "");
       return `<tr><td><a class="mono" target="_blank" rel="noopener" href="https://solscan.io/tx/${encodeURIComponent(sig)}">${esc(sig.slice(0, 10))}…${esc(sig.slice(-6))}</a></td><td>${esc(formatRelativeTime(s.blockTime))}</td><td>${s.err ? '<span class="pill-err">Thất bại</span>' : '<span class="pill-ok">Thành công</span>'}</td></tr>`;
@@ -236,12 +236,13 @@ async function inspectWallet(forceRefresh = false) {
     const slot = balWrap.result?.context?.slot || 0;
     const sigs = sigWrap.result || [];
     const tz = core.analyzeActivityTimezone(sigs.map((s) => s.blockTime), 7);
+    const history = core.describeTxHistory(sigs.length, sol > 0 || stable.totalStableUsd > 0);
     const exposure = core.evaluatePrivacyExposure({
-      solBalance: sol, stablecoinUsd: stable.totalStableUsd, txCount: sigs.length,
+      solBalance: sol, stablecoinUsd: stable.totalStableUsd, txCount: sigs.length || (history.hasHistory ? 1 : 0),
       delegates: risk.riskyDelegates.length ? risk.riskyDelegates : stable.delegates,
       hasToken2022: stable.hasToken2022, tzAnalysis: tz
     });
-    const snap = { pubkey, sol, slot, stable, sigs, tz, exposure, risk };
+    const snap = { pubkey, sol, slot, stable, sigs, history, tz, exposure, risk };
     walletCache.set(cacheKey, { ts: Date.now(), snap, source: srcLabel });
     lastAuditSnapshot = snap;
     renderSolanaPayQr();

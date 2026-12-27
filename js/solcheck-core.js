@@ -232,6 +232,17 @@
     return `ct: 0x${hex.slice(0, 6)}…${hex.slice(-4)}`;
   }
 
+  /**
+   * Máy chủ RPC miễn phí chỉ giữ lịch sử gần đây, nên danh sách rỗng không có nghĩa là ví chưa từng giao dịch.
+   * Ví đang có tiền thì chắc chắn từng nhận ít nhất một giao dịch.
+   */
+  function describeTxHistory(sigCount, holdsFunds) {
+    if (sigCount > 0) return { hasHistory: true, ageLabel: null, noteVi: '' };
+    return holdsFunds
+      ? { hasHistory: true, ageLabel: 'Không thấy gần đây', noteVi: 'Máy chủ miễn phí chỉ giữ lịch sử gần đây và không có giao dịch nào của ví này. Ví đang có tiền nên chắc chắn từng có giao dịch. Bấm "Mở trên Solscan" để xem đầy đủ.' }
+      : { hasHistory: false, ageLabel: 'Không thấy gần đây', noteVi: 'Không thấy giao dịch nào trong lịch sử gần đây mà máy chủ miễn phí còn giữ. Bấm "Mở trên Solscan" để xem đầy đủ.' };
+  }
+
   return {
     APP_VERSION,
     TOKEN_PROGRAM_ID,
@@ -248,6 +259,7 @@
     parseStablecoinAccounts,
     analyzeActivityTimezone,
     evaluatePrivacyExposure,
+    describeTxHistory,
     maskElGamalCiphertext
   };
 });

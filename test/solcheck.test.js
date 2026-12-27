@@ -130,6 +130,16 @@ test('parseStablecoinAccounts extracts USDC, USDT, PYUSD Token-2022 extensions a
   assert.ok(parsed.token2022Extensions.includes('PYUSD:confidentialTransferAccount'));
 });
 
+test('an empty history from a pruned RPC node is never reported as a wallet with no transactions', () => {
+  const funded = core.describeTxHistory(0, true);
+  assert.equal(funded.hasHistory, true);
+  assert.match(funded.noteVi, /chỉ giữ lịch sử gần đây/);
+  assert.equal(core.describeTxHistory(0, false).hasHistory, false);
+  assert.equal(core.describeTxHistory(3, true).ageLabel, null);
+  const ui = fs.readFileSync(path.join(ROOT, 'js/wallet-inspector.js'), 'utf8');
+  assert.doesNotMatch(ui, /chưa có giao dịch nào/);
+});
+
 test('analyzeActivityTimezone computes UTC+7 Vietnam active window from blockTimes', () => {
   // 2026-12-15 14:00, 15:00, 16:00 VN (UTC+7) -> 07:00, 08:00, 09:00 UTC
   const baseUtc = Date.UTC(2026, 11, 15, 7, 0, 0) / 1000;
@@ -199,7 +209,7 @@ test('cross-artifact version parity matches APP_VERSION across HTML, README, AGE
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   assert.match(html, /Race Update #2/, 'index.html kicker must reflect Race Update #2 for v2.4');
   assert.doesNotMatch(html, /Race Update #1/, 'index.html must not contain stale Race Update #1 text');
-  assert.match(html, /\?v=2\.4\.3/, 'Modified v2.4 assets must bump cache-bust query tag');
+  assert.match(html, /\?v=2\.4\.4/, 'Modified v2.4 assets must bump cache-bust query tag');
 });
 
 test('Section 2 recipient wallet input (#payWallet) wires two-way sync with #pubkey and human-friendly risk copy', () => {
