@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <script src="./vendor/qrcode.min.js?v=2.4.4"></script>
-  <link rel="stylesheet" href="./styles.css?v=2.4.4">
+  <script src="./vendor/qrcode.min.js?v=2.4.5"></script>
+  <link rel="stylesheet" href="./styles.css?v=2.4.5">
 </head>
 <body>
   <header class="topbar">
@@ -42,25 +42,25 @@
 
         <div class="routes">
           <div class="route" id="routeSwift">
-            <h2>Chuyển khoản SWIFT</h2>
-            <div class="bar" aria-hidden="true"><i id="swiftBar"></i></div>
-            <strong class="net" id="swiftNet">–</strong>
-            <span class="lost" id="swiftFee">–</span>
-            <span class="when">2 đến 5 ngày</span>
+            <div class="slip" id="swiftBar">
+              <i class="keep" aria-hidden="true"></i><i class="torn" aria-hidden="true"></i>
+              <div class="slip-text"><h2>Chuyển khoản SWIFT</h2><strong class="net" id="swiftNet">–</strong></div>
+            </div>
+            <p class="under"><span class="when">2 đến 5 ngày</span><span class="lost" id="swiftFee">–</span></p>
           </div>
           <div class="route" id="routePayo">
-            <h2>Payoneer hoặc Wise</h2>
-            <div class="bar" aria-hidden="true"><i id="payoBar"></i></div>
-            <strong class="net" id="payoNet">–</strong>
-            <span class="lost" id="payoFee">–</span>
-            <span class="when">1 đến 2 ngày</span>
+            <div class="slip" id="payoBar">
+              <i class="keep" aria-hidden="true"></i><i class="torn" aria-hidden="true"></i>
+              <div class="slip-text"><h2>Payoneer hoặc Wise</h2><strong class="net" id="payoNet">–</strong></div>
+            </div>
+            <p class="under"><span class="when">1 đến 2 ngày</span><span class="lost" id="payoFee">–</span></p>
           </div>
           <div class="route" id="routeSol">
-            <h2>USDC qua Solana</h2>
-            <div class="bar" aria-hidden="true"><i id="solBar"></i></div>
-            <strong class="net" id="solNet">–</strong>
-            <span class="lost" id="solFee">–</span>
-            <span class="when">Vài giây về ví, rồi bạn tự bán ra VND</span>
+            <div class="slip" id="solBar">
+              <i class="keep" aria-hidden="true"></i><i class="torn" aria-hidden="true"></i>
+              <div class="slip-text"><h2>USDC qua Solana</h2><strong class="net" id="solNet">–</strong></div>
+            </div>
+            <p class="under"><span class="when">Vài giây về ví, rồi bạn tự bán ra VND</span><span class="lost" id="solFee">–</span></p>
           </div>
         </div>
         <p class="verdict" id="savedVnd" aria-live="polite">–</p>
@@ -193,10 +193,10 @@
     <a href="https://github.com/tuananh810-fake/solana-winter-demo" target="_blank" rel="noopener">Mã nguồn</a>
   </footer>
 
-  <script src="./js/solana-pda.js?v=2.4.4"></script>
-  <script src="./js/solcheck-core.js?v=2.4.4"></script>
-  <script src="./js/risk-analyzer.js?v=2.4.4"></script>
-  <script src="./js/remittance-pay.js?v=2.4.4"></script>
-  <script src="./js/wallet-inspector.js?v=2.4.4"></script>
+  <script src="./js/solana-pda.js?v=2.4.5"></script>
+  <script src="./js/solcheck-core.js?v=2.4.5"></script>
+  <script src="./js/risk-analyzer.js?v=2.4.5"></script>
+  <script src="./js/remittance-pay.js?v=2.4.5"></script>
+  <script src="./js/wallet-inspector.js?v=2.4.5"></script>
 </body>
 </html>

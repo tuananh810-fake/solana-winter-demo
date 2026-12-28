@@ -209,7 +209,7 @@ test('cross-artifact version parity matches APP_VERSION across HTML, README, AGE
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   assert.match(html, /Race Update #2/, 'index.html kicker must reflect Race Update #2 for v2.4');
   assert.doesNotMatch(html, /Race Update #1/, 'index.html must not contain stale Race Update #1 text');
-  assert.match(html, /\?v=2\.4\.4/, 'Modified v2.4 assets must bump cache-bust query tag');
+  assert.match(html, /\?v=2\.4\.5/, 'Modified v2.4 assets must bump cache-bust query tag');
 });
 
 test('Section 2 recipient wallet input (#payWallet) wires two-way sync with #pubkey and human-friendly risk copy', () => {

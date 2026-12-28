@@ -206,6 +206,19 @@ async function shareCheckLink() {
   await copyTextSafe(url, "Đã copy link. Link này chứa địa chỉ ví, số tiền và nội dung hóa đơn.");
 }
 
+/** Xé tờ phiếu tại đúng tỷ lệ còn lại, rồi cho phần phí rơi xuống. */
+function tearSlip(slip, share) {
+  const cut = `${(share * 100).toFixed(2)}%`;
+  if (slip.style.getPropertyValue("--cut") === cut) return;
+  slip.style.setProperty("--cut", cut);
+  // Mảnh càng to thì nghiêng càng ít, để không đè lên dòng ghi số tiền mất.
+  slip.style.setProperty("--tilt", `${Math.min(2, 0.35 / Math.max(1 - share, 0.01)).toFixed(2)}deg`);
+  slip.classList.toggle("gone", share < 0.5);
+  slip.classList.remove("fall");
+  void slip.offsetWidth;
+  slip.classList.add("fall");
+}
+
 function calcFees() {
   const mainEl = document.getElementById("amountUsd");
   const payEl = document.getElementById("payAmountUsd");
@@ -235,7 +248,7 @@ function calcFees() {
     const share = gross > 0 ? route.net / gross : 0;
     document.getElementById(`${route.key}Net`).textContent = gross > 0 ? round(route.net) : "–";
     document.getElementById(`${route.key}Fee`).textContent = gross > 0 ? `Mất ${round(gross - route.net)} (${((1 - share) * 100).toLocaleString("vi-VN", { maximumFractionDigits: 1 })}%)` : "–";
-    document.getElementById(`${route.key}Bar`).style.width = `${(share * 100).toFixed(2)}%`;
+    tearSlip(document.getElementById(`${route.key}Bar`), gross > 0 ? share : 1);
     document.getElementById(`route${route.id}`).classList.toggle("best", gross > 0 && route === ranked[0]);
   }
   document.getElementById("savedVnd").textContent = gross > 0
